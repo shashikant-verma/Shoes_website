@@ -1,19 +1,23 @@
-/* SoleVibe premium fashion storefront layer. Aligned with design.md tokens. */
+/* SoleVibe Burgundy Studio fashion storefront layer. Aligned with burgundy-studio-design-plan.md tokens. */
 :root {
   --fashion-max: 1440px;
   --fashion-gutter: clamp(1rem, 3vw, 3.5rem);
-  --fashion-red: var(--color-kinetic-red, #ff4d2e);
-  --fashion-red-dark: var(--color-kinetic-hover, #e03e22);
-  --fashion-ink: var(--color-slate-900, #111827);
-  --fashion-muted: var(--color-slate-600, #4b5563);
-  --fashion-wash: var(--color-alabaster, #f9fafb);
-  --fashion-line: var(--color-line-subtle, #e5e7eb);
-  --fashion-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
+  --fashion-burgundy: var(--color-burgundy-deep, #351923);
+  --fashion-rose: var(--color-rose-red, #A52A45);
+  --fashion-ivory: var(--color-warm-ivory, #F4EFEA);
+  --fashion-beige: var(--color-soft-beige, #D8C8B8);
+  --fashion-red: var(--color-burgundy-deep, #351923);
+  --fashion-red-dark: var(--color-rose-red, #A52A45);
+  --fashion-ink: var(--color-text-primary, #292323);
+  --fashion-muted: var(--color-text-secondary, #756B68);
+  --fashion-wash: var(--color-warm-ivory, #F4EFEA);
+  --fashion-line: var(--color-border-subtle, #E5DAD3);
+  --fashion-shadow: 0 12px 28px rgba(53, 25, 35, 0.08);
 }
 
 .App {
-  background: #fff;
-  color: var(--fashion-ink);
+  background: var(--fashion-wash, #F4EFEA);
+  color: var(--fashion-ink, #292323);
 }
 
 .container,
@@ -27,8 +31,8 @@
 /* Header */
 .announcement-bar {
   min-height: 34px;
-  background: var(--fashion-red);
-  color: #fff;
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-warm-ivory, #F4EFEA);
   border: 0;
 }
 
@@ -42,7 +46,7 @@
 
 .announcement-text,
 .announcement-divider {
-  color: #fff;
+  color: var(--color-warm-ivory, #F4EFEA);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -52,8 +56,8 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid var(--fashion-line);
+  background: rgba(244, 239, 234, 0.96);
+  border-bottom: 1px solid var(--fashion-line, #E5DAD3);
   box-shadow: none;
   backdrop-filter: blur(14px);
 }
@@ -86,16 +90,17 @@
 
 .brand-text,
 .brand-subtitle {
-  color: var(--fashion-ink);
-  font-family: var(--font-body);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  color: var(--color-burgundy-deep, #351923);
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
 }
 
 .brand-subtitle {
-  color: var(--fashion-red);
-  font-size: 1.2rem;
+  color: var(--color-rose-red, #A52A45);
+  font-size: 1.35rem;
+  margin-left: 4px;
 }
 
 .navbar-menu {
@@ -958,9 +963,8 @@
 .wishlist-page,
 .order-history-page,
 .product-detail-overlay,
-.login-container,
-.admin-dashboard {
-  background: #fff;
+.login-container {
+  background: var(--bg-page, #F4EFEA);
   color: var(--fashion-ink);
 }
 
@@ -970,27 +974,8 @@
 .order-card,
 .login-card {
   border: 1px solid var(--fashion-line);
-  border-radius: 0;
+  border-radius: var(--radius-lg, 16px);
   box-shadow: var(--fashion-shadow);
-}
-
-/* Footer */
-.footer {
-  border-top: 1px solid var(--fashion-line);
-  background: var(--fashion-ink);
-}
-
-.footer .brand-text,
-.footer .brand-subtitle,
-.footer h3,
-.footer p,
-.footer a {
-  color: #fff;
-}
-
-.footer .brand-subtitle,
-.footer a:hover {
-  color: #f28b91;
 }
 
 /* Product detail */
@@ -1148,31 +1133,31 @@
 .wishlist-card,
 .order-card {
   border: 1px solid var(--fashion-line);
-  border-radius: 0;
+  border-radius: var(--radius-lg, 16px);
   background: #fff;
-  box-shadow: none;
+  box-shadow: 0 4px 16px rgba(53, 25, 35, 0.04);
 }
 
 .cart-item:hover,
 .wishlist-card:hover,
 .order-card:hover {
-  border-color: rgba(201, 35, 45, 0.35);
-  box-shadow: var(--fashion-shadow);
+  border-color: var(--color-burgundy-deep, #351923);
+  box-shadow: 0 12px 30px rgba(53, 25, 35, 0.09);
   transform: translateY(-3px);
 }
 
 .cart-item-image,
 .wishlist-image-container,
 .order-item-image {
-  border-radius: 0;
+  border-radius: var(--radius-md, 12px);
   background: var(--fashion-wash);
 }
 
 .cart-item-header h3,
 .wishlist-info h3,
 .order-card h3 {
-  font-family: var(--font-body);
-  font-weight: 800;
+  font-family: var(--font-brand, 'Cinzel', serif);
+  font-weight: 700;
 }
 
 .cart-item-meta,
@@ -1186,12 +1171,13 @@
 .summary-card,
 .promo-input,
 .btn-apply-promo {
-  border-radius: 2px;
+  border-radius: var(--radius-md, 8px);
 }
 
 .summary-card {
   padding: clamp(1.2rem, 3vw, 2rem);
   background: var(--fashion-wash);
+  border-radius: var(--radius-lg, 16px);
 }
 
 .summary-card h2 {
@@ -1209,8 +1195,8 @@
 .btn-checkout,
 .btn-add-from-wishlist,
 .btn-order-action {
-  border-radius: 2px;
-  font-weight: 800;
+  border-radius: var(--radius-full, 9999px);
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -1218,9 +1204,18 @@
 .btn-checkout,
 .btn-add-from-wishlist,
 .btn-track {
-  background: var(--fashion-red);
-  border-color: var(--fashion-red);
-  color: #fff;
+  background: var(--color-burgundy-deep, #351923);
+  border-color: var(--color-burgundy-deep, #351923);
+  color: var(--color-ivory, #F4EFEA);
+}
+
+.btn-apply-promo:hover,
+.btn-checkout:hover,
+.btn-add-from-wishlist:hover,
+.btn-track:hover {
+  background: var(--color-rose-red, #A52A45);
+  border-color: var(--color-rose-red, #A52A45);
+  color: #FFFFFF;
 }
 
 .wishlist-grid {
@@ -1252,50 +1247,57 @@
 /* Login */
 .login-container {
   min-height: 100vh;
-  padding: 1rem;
-  background: var(--fashion-wash);
+  padding: 2rem 1rem;
+  background: var(--fashion-wash, #F4EFEA);
 }
 
 .login-card {
   max-width: 440px;
-  border-radius: 0;
-  box-shadow: var(--fashion-shadow);
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--fashion-line, #E5DAD3);
+  box-shadow: 0 16px 40px rgba(53, 25, 35, 0.1);
+  overflow: hidden;
 }
 
 .login-header {
   padding: 2.25rem 2rem;
-  background: var(--fashion-ink);
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-ivory, #F4EFEA);
 }
 
 .login-header h1 {
-  font-family: var(--font-body);
+  font-family: var(--font-brand, 'Cinzel', serif);
   font-size: 1.8rem;
   letter-spacing: 0.12em;
+  color: var(--color-ivory, #F4EFEA);
 }
 
 .login-form h2,
 .form-group label {
-  color: var(--fashion-ink);
+  color: var(--fashion-ink, #292323);
 }
 
 .form-group input {
-  border: 1px solid var(--fashion-line);
-  border-radius: 2px;
+  border: 1px solid var(--fashion-line, #E5DAD3);
+  border-radius: var(--radius-md, 8px);
 }
 
 .form-group input:focus {
-  border-color: var(--fashion-red);
-  box-shadow: 0 0 0 3px rgba(201, 35, 45, 0.1);
+  border-color: var(--color-rose-red, #A52A45);
+  box-shadow: 0 0 0 3px rgba(165, 42, 69, 0.15);
 }
 
 .btn-login {
-  border-radius: 2px;
-  background: var(--fashion-red);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-ivory, #F4EFEA);
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .btn-login:hover {
-  background: var(--fashion-red-dark);
-  box-shadow: none;
+  background: var(--color-rose-red, #A52A45);
+  box-shadow: 0 8px 20px rgba(165, 42, 69, 0.25);
   transform: translateY(-2px);
 }
 

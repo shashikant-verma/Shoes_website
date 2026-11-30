@@ -5,6 +5,9 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
 
 const getAuthHeaders = () => {
   const token = authService.getToken();
+  if (!token || token === 'null' || token === 'undefined') {
+    return { headers: {} };
+  }
   return {
     headers: {
       Authorization: `Bearer ${token}`
@@ -48,6 +51,16 @@ const paymentService = {
 
   // Step 1: Request server to calculate total & create Razorpay Order
   createPaymentOrder: async ({ items, promoCode, shippingAddress, shippingMethod }) => {
+    const token = authService.getToken();
+    if (!token || token === 'null' || token === 'undefined') {
+      return {
+        success: false,
+        status: 401,
+        requiresAuth: true,
+        message: 'Please sign in to proceed with checkout'
+      };
+    }
+
     try {
       const response = await axios.post(
         `${API_URL}/payment/create-order`,
@@ -56,9 +69,14 @@ const paymentService = {
       );
       return response.data;
     } catch (error) {
+      if (error.response?.status === 401) {
+        authService.clearAuth();
+      }
       console.error('Error creating payment order:', error);
       return {
         success: false,
+        status: error.response?.status,
+        requiresAuth: error.response?.status === 401,
         message: error.response?.data?.message || 'Failed to initiate payment'
       };
     }
@@ -74,9 +92,14 @@ const paymentService = {
       );
       return response.data;
     } catch (error) {
+      if (error.response?.status === 401) {
+        authService.clearAuth();
+      }
       console.error('Error verifying payment:', error);
       return {
         success: false,
+        status: error.response?.status,
+        requiresAuth: error.response?.status === 401,
         message: error.response?.data?.message || 'Payment verification failed'
       };
     }

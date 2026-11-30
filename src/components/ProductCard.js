@@ -81,31 +81,46 @@ function ProductCard({
       role="button"
       aria-label={`View ${product.name}, price ₹${Number(product.price || 0).toLocaleString()}`}
     >
-      {/* Visual Badge */}
-      {badgeText && (
-        <div className={`card-badge badge-${badgeType}`}>
-          <span>{badgeText}</span>
-        </div>
-      )}
-
-      {/* Floating Wishlist Button */}
-      <button 
-        type="button"
-        className={`card-wishlist-btn ${isInWishlist ? 'active' : ''}`} 
-        title={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
-        aria-label={isInWishlist ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (onToggleWishlist) onToggleWishlist(product, e);
-        }}
-      >
-        <span className="heart-icon" aria-hidden="true">
-          {isInWishlist ? '♥' : '♡'}
-        </span>
-      </button>
-
-      {/* 4:5 Aspect Ratio Product Image Container */}
+      {/* Product Image Container with Uniform Studio Backdrop */}
       <div className="card-image-wrap">
+        {/* Visual Badge */}
+        {badgeText && (
+          <div className={`card-badge badge-${badgeType}`}>
+            <span>{badgeText}</span>
+          </div>
+        )}
+
+        {/* Compact Deep Burgundy QUICK VIEW pill in top-right corner */}
+        {onQuickView && (
+          <button
+            type="button"
+            className="card-quick-view-top-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickView(product);
+            }}
+            aria-label={`Quick view ${product.name}`}
+          >
+            QUICK VIEW
+          </button>
+        )}
+
+        {/* Floating Wishlist Button */}
+        <button 
+          type="button"
+          className={`card-wishlist-btn ${isInWishlist ? 'active' : ''}`} 
+          title={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isInWishlist ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onToggleWishlist) onToggleWishlist(product, e);
+          }}
+        >
+          <span className="heart-icon" aria-hidden="true">
+            {isInWishlist ? '♥' : '♡'}
+          </span>
+        </button>
+
         <img
           src={displayImage}
           alt={product.name}
@@ -120,22 +135,8 @@ function ProductCard({
           }}
         />
 
-        {/* Floating Quick View Overlay */}
+        {/* Floating Quick Size Overlay on Hover */}
         <div className="card-overlay">
-          {onQuickView && (
-            <button
-              type="button"
-              className="card-quick-view-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                onQuickView(product);
-              }}
-              aria-label={`Quick view ${product.name}`}
-            >
-              <span>QUICK VIEW</span>
-            </button>
-          )}
-
           {/* Quick Size Bar on Hover (when in stock and sizes exist) */}
           {!isOutOfStock && product.sizes && product.sizes.length > 0 && onAddToCart && (
             <div className="quick-size-bar" onClick={(e) => e.stopPropagation()}>
@@ -149,7 +150,7 @@ function ProductCard({
                     onClick={(e) => handleQuickAdd(sz, e)}
                     title={`Add size ${sz} to cart`}
                   >
-                    {sz.replace(/UK\s*/i, '')}
+                    {String(sz).replace(/UK\s*/i, '')}
                   </button>
                 ))}
               </div>

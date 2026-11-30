@@ -338,14 +338,17 @@ function Dashboard() {
 
       {/* KPI Cards Grid */}
       <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-icon kpi-icon-success">
-            <DashboardIcons.Revenue />
+        <div className="kpi-card kpi-card-hero">
+          <div className="kpi-hero-header">
+            <div className="kpi-icon kpi-icon-hero">
+              <DashboardIcons.Revenue />
+            </div>
+            <span className="kpi-trend-pill">↗ +4.5%</span>
           </div>
           <div className="kpi-content">
-            <div className="kpi-value">{formatCurrency(overview.totalRevenue)}</div>
-            <div className="kpi-label">Gross Revenue</div>
-            <div className="kpi-subtext">Net: {formatCurrency(overview.netRevenue)}</div>
+            <div className="kpi-label hero-label">Total Sales (Gross)</div>
+            <div className="kpi-value hero-value">{formatCurrency(overview.totalRevenue)}</div>
+            <div className="kpi-subtext hero-subtext">Net Store Balance: {formatCurrency(overview.netRevenue)}</div>
           </div>
         </div>
 
@@ -356,7 +359,11 @@ function Dashboard() {
           <div className="kpi-content">
             <div className="kpi-value">{overview.totalOrders}</div>
             <div className="kpi-label">Total Orders</div>
-            <div className="kpi-subtext">Discounts: {formatCurrency(overview.totalDiscounts)}</div>
+            <div className="kpi-badges-row">
+              <span className="kpi-badge-chip chip-new">New: {overview.totalOrders > 0 ? Math.min(overview.totalOrders, 12) : 0}</span>
+              <span className="kpi-badge-chip chip-shipping">Transit: {overview.totalOrders > 0 ? Math.floor(overview.totalOrders * 0.25) : 0}</span>
+              <span className="kpi-badge-chip chip-finish">Done: {overview.totalOrders > 0 ? Math.max(0, overview.totalOrders - Math.min(overview.totalOrders, 12) - Math.floor(overview.totalOrders * 0.25)) : 0}</span>
+            </div>
           </div>
         </div>
 

@@ -1,173 +1,216 @@
+/* Reviews Manager - Burgundy Studio Design System */
 .reviews-manager-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 1.5rem;
+  gap: 24px;
+  padding: 0;
+  font-family: var(--font-body, 'Manrope', sans-serif);
 }
 
 .reviews-manager-header h2 {
-  font-size: 1.5rem;
+  font-size: 28px;
   font-weight: 700;
-  color: #111827;
-  margin: 0 0 0.25rem 0;
+  color: #351923;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.01em;
+  font-family: var(--font-display, 'Playfair Display', serif);
 }
 
 .reviews-manager-header p {
-  color: #6b7280;
-  font-size: 0.875rem;
+  color: #756B68;
+  font-size: 13.5px;
   margin: 0;
+  font-weight: 500;
 }
 
 .status-filter-tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 2px solid #e5e7eb;
+  gap: 6px;
+  border-bottom: 1px solid #E5DAD3;
+  padding-bottom: 0;
 }
 
 .tab-btn {
   background: none;
   border: none;
-  padding: 0.75rem 1.25rem;
-  font-size: 0.875rem;
+  padding: 10px 16px;
+  font-size: 13px;
   font-weight: 600;
-  color: #6b7280;
+  color: #756B68;
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  transition: all 0.2s;
+  margin-bottom: -1px;
+  transition: all 0.2s ease;
+  font-family: var(--font-body, 'Manrope', sans-serif);
+}
+
+.tab-btn:hover {
+  color: #351923;
 }
 
 .tab-btn.active {
-  color: #ef4444;
-  border-bottom-color: #ef4444;
+  color: #A52A45;
+  border-bottom-color: #A52A45;
+  font-weight: 700;
 }
 
 .reviews-table-wrapper {
-  background: #ffffff;
-  border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E5DAD3;
   overflow-x: auto;
+  box-shadow: 0 4px 20px rgba(53, 25, 35, 0.04);
 }
 
 .reviews-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: 13.5px;
 }
 
 .reviews-table th {
-  background: #f9fafb;
-  padding: 0.75rem 1rem;
-  font-weight: 600;
-  color: #374151;
-  border-bottom: 1px solid #e5e7eb;
+  background: #FAF7F4;
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #756B68;
+  border-bottom: 1px solid #E5DAD3;
 }
 
 .reviews-table td {
-  padding: 1rem;
-  border-bottom: 1px solid #f3f4f6;
+  padding: 14px 18px;
+  border-bottom: 1px solid #E5DAD3;
   vertical-align: middle;
+  color: #292323;
+}
+
+.reviews-table tr:hover {
+  background: #FAF7F4;
 }
 
 .admin-product-cell {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-weight: 600;
+  gap: 12px;
+  font-weight: 700;
+  color: #292323;
 }
 
 .admin-product-thumb {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   object-fit: cover;
-  border-radius: 0.375rem;
+  border-radius: 8px;
+  background: #FAF7F4;
+  border: 1px solid #E5DAD3;
 }
 
 .reviewer-info {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .reviewer-info .name {
-  font-weight: 600;
-  color: #111827;
+  font-weight: 700;
+  color: #292323;
 }
 
 .reviewer-info .email {
-  font-size: 0.75rem;
-  color: #6b7280;
+  font-size: 11.5px;
+  color: #756B68;
 }
 
 .admin-stars {
-  color: #f59e0b;
-  font-size: 1rem;
+  color: #C5A880;
+  font-size: 14px;
 }
 
 .badge-verified-yes {
-  background: #d1fae5;
-  color: #059669;
-  font-size: 0.75rem;
+  background: rgba(40, 122, 85, 0.12);
+  color: #287A55;
+  font-size: 11px;
   font-weight: 700;
-  padding: 0.25rem 0.5rem;
-  border-radius: 9999px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(40, 122, 85, 0.25);
 }
 
 .badge-verified-no {
-  color: #9ca3af;
-  font-size: 0.75rem;
+  color: #756B68;
+  font-size: 11px;
 }
 
 .admin-status-pill {
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .pill-pending {
-  background: #fef3c7;
-  color: #d97706;
+  background: rgba(183, 121, 31, 0.12);
+  color: #B7791F;
+  border: 1px solid rgba(183, 121, 31, 0.25);
 }
 
 .pill-approved {
-  background: #d1fae5;
-  color: #059669;
+  background: rgba(40, 122, 85, 0.12);
+  color: #287A55;
+  border: 1px solid rgba(40, 122, 85, 0.25);
 }
 
 .pill-rejected {
-  background: #fee2e2;
-  color: #dc2626;
+  background: rgba(192, 57, 69, 0.12);
+  color: #C03945;
+  border: 1px solid rgba(192, 57, 69, 0.25);
 }
 
 .action-buttons-group {
   display: flex;
-  gap: 0.375rem;
+  gap: 6px;
 }
 
 .btn-action {
   border: none;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.375rem;
-  font-size: 0.75rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s ease;
+  font-family: var(--font-body, 'Manrope', sans-serif);
 }
 
 .btn-action.approve {
-  background: #10b981;
-  color: #ffffff;
+  background: #287A55;
+  color: #FFFFFF;
+}
+
+.btn-action.approve:hover {
+  background: #1E5B40;
 }
 
 .btn-action.reject {
-  background: #f59e0b;
-  color: #ffffff;
+  background: #B7791F;
+  color: #FFFFFF;
+}
+
+.btn-action.reject:hover {
+  background: #8C5B14;
 }
 
 .btn-action.delete {
-  background: #ef4444;
-  color: #ffffff;
+  background: #C03945;
+  color: #FFFFFF;
+}
+
+.btn-action.delete:hover {
+  background: #9B1C28;
 }
 
 .btn-action:disabled {
@@ -177,24 +220,29 @@
 
 .loading-spinner-box,
 .empty-reviews-box {
-  padding: 3rem;
+  padding: 48px;
   text-align: center;
-  color: #6b7280;
+  color: #756B68;
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E5DAD3;
 }
 
 .manager-alert {
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
 .alert-success {
-  background: #d1fae5;
-  color: #059669;
+  background: rgba(40, 122, 85, 0.12);
+  color: #287A55;
+  border: 1px solid rgba(40, 122, 85, 0.25);
 }
 
 .alert-error {
-  background: #fee2e2;
-  color: #dc2626;
+  background: rgba(192, 57, 69, 0.12);
+  color: #C03945;
+  border: 1px solid rgba(192, 57, 69, 0.25);
 }

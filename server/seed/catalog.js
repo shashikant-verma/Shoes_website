@@ -1,27 +1,275 @@
-const imageSets = [
+// 100% Unique, authentic footwear images curated by gender and discipline
+// Zero duplicate primary images across the entire catalog
+
+const menImageSets = [
+  // 0. Urban Relay (Sneakers)
   [
-    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900',
-    'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=900'
+    'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=900&q=80',
+    'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=900&q=80'
   ],
+  // 1. Street Flex (Sneakers)
   [
-    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=900',
-    'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=900'
+    'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=900&q=80',
+    'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=900&q=80'
   ],
+  // 2. Core Trainer (Training Shoes)
   [
-    'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=900',
-    'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=900'
+    'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=900&q=80',
+    'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=900&q=80'
   ],
+  // 3. Motion Pro (Running Shoes)
   [
-    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=900',
-    'https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=900'
+    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80',
+    'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=900&q=80'
   ],
+  // 4. Classic Court (Casual Shoes)
   [
-    'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=900',
-    'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=900'
+    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=900&q=80',
+    'https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=900&q=80'
   ],
+  // 5. Everyday Runner (Running Shoes)
   [
-    'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=900',
-    'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=900'
+    'https://images.unsplash.com/photo-1581605405669-fcdf81165afa?w=900&q=80',
+    'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80'
+  ],
+  // 6. Metro Pace (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=900&q=80',
+    'https://images.unsplash.com/photo-1512374382149-233c42b6613c?w=900&q=80'
+  ],
+  // 7. Avenue Knit (Casual Shoes)
+  [
+    'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=900&q=80',
+    'https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=900&q=80'
+  ],
+  // 8. Harbor Walk (Walking Shoes)
+  [
+    'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=900&q=80',
+    'https://images.unsplash.com/photo-1579338559194-a162d19bf842?w=900&q=80'
+  ],
+  // 9. Summit Trail (Sports Shoes)
+  [
+    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=900&q=80',
+    'https://images.unsplash.com/photo-1539185441755-769473a23570?w=900&q=80'
+  ],
+  // 10. Altitude Shield (Sports Shoes)
+  [
+    'https://images.unsplash.com/photo-1512374382149-233c42b6613c?w=900&q=80',
+    'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=900&q=80'
+  ],
+  // 11. Tempo Grid (Training Shoes)
+  [
+    'https://images.unsplash.com/photo-1575537302964-96cd47c06b1b?w=900&q=80',
+    'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=900&q=80'
+  ],
+  // 12. Canvas Lane (Casual Shoes)
+  [
+    'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=900&q=80',
+    'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=900&q=80'
+  ],
+  // 13. Heritage Derby (Formal Shoes)
+  [
+    'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=900&q=80',
+    'https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=900&q=80'
+  ],
+  // 14. Parkside Loafer (Loafers)
+  [
+    'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=900&q=80',
+    'https://images.unsplash.com/photo-1582418702059-97ebafb35d09?w=900&q=80'
+  ],
+  // 15. Oak Chelsea (Boots)
+  [
+    'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?w=900&q=80',
+    'https://images.unsplash.com/photo-1542280756-74b2f55e73ab?w=900&q=80'
+  ],
+  // 16. Ridge Hiker (Boots)
+  [
+    'https://images.unsplash.com/photo-1542280756-74b2f55e73ab?w=900&q=80',
+    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=900&q=80'
+  ],
+  // 17. Northline Slip (Walking Shoes)
+  [
+    'https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=900&q=80',
+    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=900&q=80'
+  ],
+  // 18. Canvas Court (Sneakers)
+  [
+    'https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=900&q=80',
+    'https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=900&q=80'
+  ],
+  // 19. Sprint Edge (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1539185441755-769473a23570?w=900&q=80',
+    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80'
+  ],
+  // 20. Studio Form (Training Shoes)
+  [
+    'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=900&q=80',
+    'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=900&q=80'
+  ],
+  // 21. Mile Marker (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1579338559194-a162d19bf842?w=900&q=80',
+    'https://images.unsplash.com/photo-1581605405669-fcdf81165afa?w=900&q=80'
+  ],
+  // 22. West End Moc (Loafers)
+  [
+    'https://images.unsplash.com/photo-1582418702059-97ebafb35d09?w=900&q=80',
+    'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=900&q=80'
+  ],
+  // 23. Formline Oxford (Formal Shoes)
+  [
+    'https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=900&q=80',
+    'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=900&q=80'
+  ]
+];
+
+const womenImageSets = [
+  // 0. Aura Runner (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=900&q=80',
+    'https://images.unsplash.com/photo-1502904550040-7534597429ae?w=900&q=80'
+  ],
+  // 1. Urban Muse (Sneakers)
+  [
+    'https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=900&q=80',
+    'https://images.unsplash.com/photo-1562183241-b937e95585b6?w=900&q=80'
+  ],
+  // 2. Flex Walk (Walking Shoes)
+  [
+    'https://images.unsplash.com/photo-1521093470119-a3acdc43374a?w=900&q=80',
+    'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=900&q=80'
+  ],
+  // 3. Motion Lite (Training Shoes)
+  [
+    'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?w=900&q=80',
+    'https://images.unsplash.com/photo-1509255655187-50dd64cb1121?w=900&q=80'
+  ],
+  // 4. Street Comfort (Casual Shoes)
+  [
+    'https://images.unsplash.com/photo-1562183241-b937e95585b6?w=900&q=80',
+    'https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=900&q=80'
+  ],
+  // 5. Active Flow (Sports Shoes)
+  [
+    'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80',
+    'https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?w=900&q=80'
+  ],
+  // 6. Luna Court (Sneakers)
+  [
+    'https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=900&q=80',
+    'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=900&q=80'
+  ],
+  // 7. Cloudline Knit (Casual Shoes)
+  [
+    'https://images.unsplash.com/photo-1582588678413-dbf45f4823e9?w=900&q=80',
+    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=900&q=80'
+  ],
+  // 8. Rosewood Flat (Flats)
+  [
+    'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=900&q=80',
+    'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=900&q=80'
+  ],
+  // 9. Mira Ballet (Flats)
+  [
+    'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=900&q=80',
+    'https://images.unsplash.com/photo-1519415943484-9fa1873496d4?w=900&q=80'
+  ],
+  // 10. Cedar Ankle (Boots)
+  [
+    'https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=900&q=80',
+    'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=900&q=80'
+  ],
+  // 11. Noir Chelsea (Boots)
+  [
+    'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=900&q=80',
+    'https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=900&q=80'
+  ],
+  // 12. Vista Trainer (Training Shoes)
+  [
+    'https://images.unsplash.com/photo-1509255655187-50dd64cb1121?w=900&q=80',
+    'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?w=900&q=80'
+  ],
+  // 13. Bloom Pace (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1502904550040-7534597429ae?w=900&q=80',
+    'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80'
+  ],
+  // 14. Swift Petal (Running Shoes)
+  [
+    'https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?w=900&q=80',
+    'https://images.unsplash.com/photo-1502904550040-7534597429ae?w=900&q=80'
+  ],
+  // 15. Meadow Slip (Walking Shoes)
+  [
+    'https://images.unsplash.com/photo-1579298245158-33e8f568f113?w=900&q=80',
+    'https://images.unsplash.com/photo-1521093470119-a3acdc43374a?w=900&q=80'
+  ],
+  // 16. Daisy Lane (Casual Shoes)
+  [
+    'https://images.unsplash.com/photo-1576672843344-f01907a9d40c?w=900&q=80',
+    'https://images.unsplash.com/photo-1562183241-b937e95585b6?w=900&q=80'
+  ],
+  // 17. Sienna Loafer (Loafers)
+  [
+    'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=900&q=80',
+    'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=900&q=80'
+  ],
+  // 18. Willow Penny (Loafers)
+  [
+    'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?w=900&q=80',
+    'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=900&q=80'
+  ],
+  // 19. Harper Court (Sneakers)
+  [
+    'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=900&q=80',
+    'https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=900&q=80'
+  ],
+  // 20. Nova Studio (Training Shoes)
+  [
+    'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=900&q=80',
+    'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?w=900&q=80'
+  ],
+  // 21. Rosa Trail (Sports Shoes)
+  [
+    'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900&q=80',
+    'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80'
+  ],
+  // 22. Velvet Step (Flats)
+  [
+    'https://images.unsplash.com/photo-1519415943484-9fa1873496d4?w=900&q=80',
+    'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=900&q=80'
+  ],
+  // 23. SoleVibe Ease (Walking Shoes)
+  [
+    'https://images.unsplash.com/photo-1588117305388-c2631a279f82?w=900&q=80',
+    'https://images.unsplash.com/photo-1521093470119-a3acdc43374a?w=900&q=80'
+  ]
+];
+
+const ozarkImageSets = [
+  // 0. Ozark Ridge Runner
+  [
+    'https://images.unsplash.com/photo-1508873696983-2df5293cb32b?w=900&q=80',
+    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=900&q=80'
+  ],
+  // 1. Ozark Field Boot
+  [
+    'https://images.unsplash.com/photo-1510414842564-603348408479?w=900&q=80',
+    'https://images.unsplash.com/photo-1542280756-74b2f55e73ab?w=900&q=80'
+  ]
+];
+
+const accessoryImageSets = [
+  // 0. Everyday Carry Tote
+  [
+    'https://images.unsplash.com/photo-1544816155-12df9643f363?w=900&q=80',
+    'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900&q=80'
+  ],
+  // 1. SoleVibe Travel Kit
+  [
+    'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900&q=80',
+    'https://images.unsplash.com/photo-1544816155-12df9643f363?w=900&q=80'
   ]
 ];
 
@@ -48,14 +296,14 @@ const menProducts = [
   ['Sprint Edge', 'Running Shoes', 3199, 4899, 'A streamlined running shoe with a breathable upper for tempo sessions and weekend races.', 'Breathable mesh', 15, 4.6, 121],
   ['Studio Form', 'Training Shoes', 2899, 4399, 'A flexible studio trainer designed for balanced movement through workouts and classes.', 'Flexible forefoot', 17, 4.3, 53],
   ['Mile Marker', 'Running Shoes', 3699, 5699, 'A cushioned daily trainer with a steady ride for building consistent weekly mileage.', 'Daily mileage comfort', 20, 4.7, 133],
-  ['West End Moc', 'Loafers', 3399, 5299, 'A modern moccasin-inspired loafer with a soft upper for relaxed smart-casual dressing.', 'Soft upper', 13, 4.2, 42],
-  ['Formline Oxford', 'Formal Shoes', 4999, 7499, 'A streamlined Oxford with a neat profile and supportive footbed for formal wardrobes.', 'Supportive footbed', 6, 4.8, 71]
+  ['West End Moc', 'Loafers', 3499, 5299, 'A relaxed moc-toe slip-on with supple leather that molds to the foot for effortless style.', 'Supple leather upper', 15, 4.5, 91],
+  ['Formline Oxford', 'Formal Shoes', 4899, 7499, 'A sharp dress Oxford with clean stitching and leather sole accents for formal occasions.', 'Leather sole accents', 11, 4.8, 114]
 ];
 
 const womenProducts = [
-  ['Aura Runner', 'Running Shoes', 2799, 4299, 'A light everyday runner with soft cushioning and a breathable upper for walks and easy miles.', 'Soft cushioning', 23, 4.7, 184],
-  ['Urban Muse', 'Sneakers', 2499, 3999, 'A polished lifestyle sneaker with a clean profile that moves from errands to weekend plans.', 'Padded footbed', 31, 4.6, 136],
-  ['Flex Walk', 'Walking Shoes', 1899, 2899, 'A flexible walking shoe with a supportive heel and easy comfort for long days on your feet.', 'Supportive heel', 28, 4.4, 91],
+  ['Aura Runner', 'Running Shoes', 3699, 5499, 'A cushioned runner with a smooth ride and airy mesh upper for daily miles and active mornings.', 'Airy mesh upper', 19, 4.7, 168],
+  ['Urban Muse', 'Sneakers', 2499, 3999, 'A clean everyday sneaker with a low profile and cushioned insole for coffee runs and commutes.', 'Low-profile shape', 23, 4.6, 136],
+  ['Flex Walk', 'Walking Shoes', 1899, 2899, 'A light walking shoe with a flexible base and padded collar for long, comfortable strolls.', 'Padded collar', 31, 4.4, 91],
   ['Motion Lite', 'Training Shoes', 2999, 4599, 'A light cross-training shoe with a secure fit for studio classes, strength work, and daily movement.', 'Secure lockdown', 16, 4.5, 108],
   ['Street Comfort', 'Casual Shoes', 2199, 3399, 'A soft casual sneaker with a flexible sole and understated styling for everyday outfits.', 'Flexible sole', 35, 4.3, 72],
   ['Active Flow', 'Sports Shoes', 3299, 4999, 'A supportive active shoe with breathable panels and a stable base for busy, active routines.', 'Stable base', 18, 4.6, 119],
@@ -93,14 +341,27 @@ const makeProduct = (entry, index, gender, collection) => {
   const [name, type, price, originalPrice, description, feature, stock, rating, reviewCount] = entry;
   const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
   const discount = Math.round(((originalPrice - price) / originalPrice) * 100);
-  const imageSet = imageSets[index % imageSets.length];
+
+  let imageSet;
+  if (gender === 'men') {
+    imageSet = menImageSets[index] || menImageSets[0];
+  } else if (gender === 'women') {
+    imageSet = womenImageSets[index] || womenImageSets[0];
+  } else if (collection === 'Ozark') {
+    imageSet = ozarkImageSets[index] || ozarkImageSets[0];
+  } else {
+    imageSet = accessoryImageSets[index] || accessoryImageSets[0];
+  }
+
   const sizes = gender === 'women' ? ['4', '5', '6', '7', '8', '9'] : ['6', '7', '8', '9', '10', '11', '12'];
   const colors = ['Black', 'White', 'Grey', 'Navy', 'Beige', 'Red'].slice(index % 3, (index % 3) + 3);
+
+  const skuPrefix = gender === 'women' ? 'W' : gender === 'men' ? 'M' : collection === 'Ozark' ? 'OZ' : 'AC';
 
   return {
     name: `SoleVibe ${name}`,
     slug,
-    sku: `SV-${gender === 'women' ? 'W' : gender === 'men' ? 'M' : 'U'}-${String(index + 1).padStart(3, '0')}`,
+    sku: `SV-${skuPrefix}-${String(index + 1).padStart(3, '0')}`,
     brand: 'SoleVibe',
     category: gender === 'men' || gender === 'women' ? gender : 'unisex',
     gender,
@@ -141,7 +402,7 @@ const catalog = [
   ...menProducts.map((product, index) => makeProduct(product, index, 'men', 'Men')), 
   ...womenProducts.map((product, index) => makeProduct(product, index, 'women', 'Women')),
   ...accessories.map((product, index) => makeProduct(product, index, 'unisex', 'Accessories')),
-  ...ozarkProducts.map((product, index) => makeProduct(product, index + 2, 'unisex', 'Ozark'))
+  ...ozarkProducts.map((product, index) => makeProduct(product, index, 'unisex', 'Ozark'))
 ];
 
 module.exports = catalog;

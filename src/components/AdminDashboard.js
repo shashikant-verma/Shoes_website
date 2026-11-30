@@ -38,16 +38,19 @@ function AdminDashboard({ currentUser, onLogout }) {
   const renderContent = () => {
     switch (activeSection) {
       case 'dashboard':
+      case 'analytics':
         return <Dashboard />;
       case 'products':
         return <ProductsManager />;
       case 'orders':
         return <OrdersManager />;
       case 'returns':
+      case 'transactions':
         return <ReturnsManager />;
       case 'customers':
         return <CustomersManager />;
       case 'categories':
+      case 'marketing':
         return <CategoriesManager />;
       case 'inventory':
         return <InventoryManager />;
@@ -56,6 +59,8 @@ function AdminDashboard({ currentUser, onLogout }) {
       case 'coupons':
         return <CouponsManager />;
       case 'settings':
+      case 'support':
+      case 'help':
         return (
           <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Loading Settings...</div>}>
             <AdminSettings showToast={showToast} />

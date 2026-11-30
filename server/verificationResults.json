@@ -28,7 +28,7 @@
     "testPerformed": "POST /api/cart and POST /api/wishlist on login, GET /api/cart & /api/wishlist verification",
     "passed": true,
     "actualResult": "Cart and wishlist persisted to MongoDB. Items found in DB.",
-    "evidence": "Cart items: 3, Wishlist items: 2",
+    "evidence": "Cart items: 2, Wishlist items: 1",
     "remaining": "None"
   },
   {
@@ -36,7 +36,7 @@
     "testPerformed": "POST /api/addresses (invalid & valid), PUT /api/addresses/:id, PATCH /:id/default",
     "passed": true,
     "actualResult": "Invalid address rejected (400). Valid address created, updated, and set as default in MongoDB.",
-    "evidence": "Created address ID: 6b03df490edfcefd289e8f3f, Phone: 9876543210, PIN: 400050",
+    "evidence": "Created address ID: 6b069d5761d47c5c1af73a16, Phone: 9876543210, PIN: 400050",
     "remaining": "None"
   },
   {
@@ -44,7 +44,7 @@
     "testPerformed": "POST /api/orders with real product, verified address, and GET /api/orders/:id",
     "passed": true,
     "actualResult": "Order created and retrieved from MongoDB without dummy values.",
-    "evidence": "Order ID: 6b03df490edfcefd289e8f41, Total: ₹4049, Status: confirmed",
+    "evidence": "Order ID: 6b069d5761d47c5c1af73a18, Total: ₹4049, Status: confirmed",
     "remaining": "None"
   },
   {
@@ -67,7 +67,7 @@
     "feature": "Product Image Upload (Multer)",
     "testPerformed": "POST /api/upload/single with valid PNG image and file system verification",
     "passed": true,
-    "actualResult": "Image uploaded successfully. Stored URL: /uploads/img-1795415882422-963608130.png",
+    "actualResult": "Image uploaded successfully. Stored URL: /uploads/img-1795595607847-960239347.png",
     "evidence": "File verified on local storage: YES",
     "remaining": "None"
   },
@@ -76,7 +76,7 @@
     "testPerformed": "POST /api/payment/create-order with server-side price calculation",
     "passed": true,
     "actualResult": "Payment order created. Active Mode: DEVELOPMENT MOCK MODE (Detected placeholder keys)",
-    "evidence": "Razorpay Order ID: mock_order_1795415882438_mdj31, KeyId: rzp_test_placeholder_key_id",
+    "evidence": "Razorpay Order ID: mock_order_1795595607873_bzjty, KeyId: rzp_test_placeholder_key_id",
     "remaining": "Production Razorpay Key & Secret required for live transactions"
   },
   {
@@ -100,7 +100,7 @@
     "testPerformed": "courierProvider.createShipment() and provider resolution",
     "passed": true,
     "actualResult": "Shipment created. Mode: MOCK COURIER SIMULATOR (SHIPPING_PROVIDER=mock)",
-    "evidence": "Carrier: BlueDart, Tracking Number: BD-TRK-882523",
+    "evidence": "Carrier: BlueDart, Tracking Number: BD-TRK-608040",
     "remaining": "Production Shiprocket/Delhivery account credentials required for real airway bill generation"
   }
 ]

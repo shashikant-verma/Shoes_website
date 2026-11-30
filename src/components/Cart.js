@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import authService from '../services/authService';
 import couponService from '../services/couponService';
 import orderService from '../services/orderService';
 import paymentService from '../services/paymentService';
@@ -30,6 +31,7 @@ function Cart({
   currentUser, 
   showToast, 
   onOrderComplete,
+  onRequireLogin,
   onPageChange 
 }) {
   const [promoCode, setPromoCode] = useState('');
@@ -223,6 +225,11 @@ function Cart({
       if (showToast) showToast('Your cart is empty!', 'warning');
       return;
     }
+    if (!currentUser || !authService.isAuthenticated()) {
+      if (showToast) showToast('Please sign in to proceed with checkout.', 'info');
+      if (onRequireLogin) onRequireLogin();
+      return;
+    }
     setShowAddressModal(true);
   };
 
@@ -263,6 +270,12 @@ function Cart({
 
   // Razorpay Checkout Integration Flow with Actual Customer Address
   const startCheckoutWithAddress = async (deliveryAddress) => {
+    if (!currentUser || !authService.isAuthenticated()) {
+      if (showToast) showToast('Please sign in to complete your payment.', 'info');
+      if (onRequireLogin) onRequireLogin();
+      return;
+    }
+
     setIsCheckingOut(true);
 
     try {
@@ -298,6 +311,13 @@ function Cart({
 
       if (!initRes.success) {
         setIsCheckingOut(false);
+        if (initRes.requiresAuth || initRes.status === 401) {
+          if (showToast) {
+            showToast('Your session has expired. Please sign in again to continue checkout.', 'warning');
+          }
+          if (onRequireLogin) onRequireLogin();
+          return;
+        }
         if (showToast) {
           showToast(initRes.message || 'Failed to initiate payment', 'error');
         }

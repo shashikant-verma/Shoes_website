@@ -87,12 +87,16 @@ function Navbar({
 
       <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="navbar-container">
-          {/* Left: Brand */}
+          {/* Left: Brand with Crown Crest */}
           <div className="navbar-left">
             <div className="navbar-brand" onClick={() => handleNavClick('home')} style={{ cursor: 'pointer' }}>
-              <span className="brand-icon">⚡</span>
-              <span className="brand-text">SOLE</span>
-              <span className="brand-subtitle">VIBE</span>
+              <svg className="brand-crown-icon" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
+              <div className="brand-title-wrap">
+                <span className="brand-text">SOLE</span>
+                <span className="brand-subtitle">VIBE</span>
+              </div>
             </div>
           </div>
 

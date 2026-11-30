@@ -42,11 +42,11 @@
 
 /* Glow Effect */
 .glow-primary {
-  box-shadow: 0 0 35px -10px rgba(255, 77, 46, 0.35);
+  box-shadow: 0 0 35px -10px rgba(53, 25, 35, 0.25);
 }
 
 .glow-secondary {
-  box-shadow: 0 0 35px -10px rgba(144, 85, 255, 0.35);
+  box-shadow: 0 0 35px -10px rgba(165, 42, 69, 0.25);
 }
 
 .glow-tertiary {

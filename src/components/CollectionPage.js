@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import './CollectionPage.css';
 import productService from '../services/productService';
-import categoryService from '../services/categoryService';
 import ProductCard from './ProductCard';
 import ProductSkeleton from './ProductSkeleton';
 
@@ -20,12 +19,11 @@ function CollectionPage({
   onPageChange
 }) {
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Layout & Density
-  const [gridDensity, setGridDensity] = useState(3);
+  // Layout & Density (Default 4 columns for luxury editorial gallery)
+  const [gridDensity, setGridDensity] = useState(4);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Sorting state: 'featured', 'newest', 'price-low', 'price-high', 'rating'
@@ -64,22 +62,6 @@ function CollectionPage({
     categoryHeroImages[title?.toLowerCase()] || 
     categoryHeroImages.all;
 
-  // 1. Fetch Categories dynamically from MongoDB
-  useEffect(() => {
-    let isMounted = true;
-    const fetchCategories = async () => {
-      try {
-        const res = await categoryService.getCategories({ isActive: 'true' });
-        if (res.success && Array.isArray(res.data) && isMounted) {
-          setCategories(res.data);
-        }
-      } catch (err) {
-        console.error('Failed to fetch categories:', err);
-      }
-    };
-    fetchCategories();
-    return () => { isMounted = false; };
-  }, []);
 
   // 2. URL Query Parameter Synchronization & History Restoration
   const parseUrlParams = useCallback(() => {
@@ -165,6 +147,7 @@ function CollectionPage({
 
       if (isGender) {
         params.category = categoryFilter;
+        params.gender = categoryFilter;
       } else if (isSpecialCollection) {
         params.collectionName = categoryFilter.charAt(0).toUpperCase() + categoryFilter.slice(1);
       }
@@ -257,16 +240,23 @@ function CollectionPage({
     ];
   }, [categoryFilter]);
 
-  // Available Sizes derived from loaded products
+  // Available Sizes derived from loaded products - strictly deduplicated
   const availableSizes = useMemo(() => {
-    const sizeSet = new Set();
+    const rawSizes = [];
     products.forEach(p => {
       if (Array.isArray(p.sizes)) {
-        p.sizes.forEach(sz => sizeSet.add(sz));
+        p.sizes.forEach(sz => {
+          if (sz !== null && sz !== undefined) {
+            const clean = String(sz).trim().replace(/^UK\s*/i, '').trim();
+            if (clean) rawSizes.push(clean);
+          }
+        });
       }
     });
+    // Deduplicate cleanly: [...new Set(rawSizes)]
+    const uniqueSizes = [...new Set(rawSizes)];
     // Standard numerical ordering for shoe sizes
-    return Array.from(sizeSet).sort((a, b) => {
+    return uniqueSizes.sort((a, b) => {
       const numA = parseFloat(a.replace(/[^0-9.]/g, ''));
       const numB = parseFloat(b.replace(/[^0-9.]/g, ''));
       if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
@@ -274,20 +264,6 @@ function CollectionPage({
     });
   }, [products]);
 
-  // Available Heel-to-Toe Drops derived from loaded products
-  const availableDrops = useMemo(() => {
-    const dropSet = new Set();
-    products.forEach(p => {
-      if (p.specifications?.drop) {
-        dropSet.add(p.specifications.drop);
-      }
-    });
-    return Array.from(dropSet).sort((a, b) => {
-      const numA = parseInt(a, 10) || 0;
-      const numB = parseInt(b, 10) || 0;
-      return numA - numB;
-    });
-  }, [products]);
 
   // Filtering & Sorting pipeline
   const filteredProducts = useMemo(() => {
@@ -305,6 +281,11 @@ function CollectionPage({
     }
 
     // 2. Special page modes
+    if (categoryFilter === 'men') {
+      result = result.filter(p => p.gender === 'men' || p.category === 'men');
+    } else if (categoryFilter === 'women') {
+      result = result.filter(p => p.gender === 'women' || p.category === 'women');
+    }
     if (saleMode) {
       result = result.filter(p => p.onSale || p.originalPrice || p.discount);
     }
@@ -387,7 +368,10 @@ function CollectionPage({
     // 5. Size Filter
     if (filters.size.length > 0) {
       result = result.filter(p => 
-        Array.isArray(p.sizes) && filters.size.some(sz => p.sizes.includes(sz))
+        Array.isArray(p.sizes) && p.sizes.some(sz => {
+          const clean = String(sz).trim().replace(/^UK\s*/i, '').trim();
+          return filters.size.includes(clean) || filters.size.includes(String(sz).trim());
+        })
       );
     }
 
@@ -632,16 +616,6 @@ function CollectionPage({
                     Size: {sz} ✕
                   </button>
                 ))}
-                {filters.drop.map(d => (
-                  <button 
-                    key={d} 
-                    type="button" 
-                    className="filter-chip"
-                    onClick={() => handleToggleFilter('drop', d)}
-                  >
-                    Drop: {d} ✕
-                  </button>
-                ))}
                 {filters.availability.map(st => (
                   <button 
                     key={st} 
@@ -672,207 +646,9 @@ function CollectionPage({
             </div>
           )}
 
-          {/* Grid Layout: Desktop Sidebar + Product Grid */}
+          {/* Grid Layout: Full-Width Product Grid */}
           <div className="collection-grid-layout">
             
-            {/* Desktop Sticky Filter Sidebar */}
-            <aside className="filter-sidebar" aria-label="Catalog filters">
-              <div className="filter-header">
-                <span className="filter-title">FILTERS</span>
-                {hasActiveFilters && (
-                  <button 
-                    type="button" 
-                    className="clear-filters-link" 
-                    onClick={clearAllFilters}
-                  >
-                    Reset All
-                  </button>
-                )}
-              </div>
-
-              {/* 1. Gender Filter */}
-              <div className="filter-group">
-                <span className="filter-group-title">GENDER</span>
-                <div className="filter-options">
-                  {[
-                    { id: 'men', label: 'Men' },
-                    { id: 'women', label: 'Women' },
-                    { id: 'unisex', label: 'Unisex' }
-                  ].map(({ id, label }) => {
-                    const count = products.filter(p => p.gender === id).length;
-                    return (
-                      <label key={id} className="filter-option">
-                        <input
-                          type="checkbox"
-                          checked={filters.gender.includes(id)}
-                          onChange={() => handleToggleFilter('gender', id)}
-                        />
-                        <span className="custom-check" aria-hidden="true" />
-                        <span className="option-label">{label}</span>
-                        <span className="option-count">({count})</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 2. Shoe Size Filter */}
-              {availableSizes.length > 0 && (
-                <div className="filter-group">
-                  <span className="filter-group-title">SIZE (UK/IN)</span>
-                  <div className="size-pill-grid">
-                    {availableSizes.map(size => {
-                      const isSelected = filters.size.includes(size);
-                      return (
-                        <button
-                          key={size}
-                          type="button"
-                          className={`size-filter-pill ${isSelected ? 'active' : ''}`}
-                          onClick={() => handleToggleFilter('size', size)}
-                          aria-pressed={isSelected}
-                        >
-                          {size.replace(/UK\s*/i, '')}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* 3. Heel-to-Toe Drop Filter */}
-              {availableDrops.length > 0 && (
-                <div className="filter-group">
-                  <span className="filter-group-title">HEEL-TO-TOE DROP</span>
-                  <div className="drop-pill-grid">
-                    {availableDrops.map(drop => {
-                      const isSelected = filters.drop.includes(drop);
-                      return (
-                        <button
-                          key={drop}
-                          type="button"
-                          className={`drop-filter-pill ${isSelected ? 'active' : ''}`}
-                          onClick={() => handleToggleFilter('drop', drop)}
-                          aria-pressed={isSelected}
-                        >
-                          {drop}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* 4. Price Range Filter */}
-              <div className="filter-group">
-                <span className="filter-group-title">PRICE (₹)</span>
-                <div className="price-slider-wrap">
-                  <div className="price-inputs-row">
-                    <div className="price-field">
-                      <span className="field-currency">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="15000"
-                        value={filters.priceRange[0]}
-                        onChange={(e) => setFilters(prev => ({
-                          ...prev,
-                          priceRange: [Math.max(0, Number(e.target.value) || 0), prev.priceRange[1]]
-                        }))}
-                        className="price-num-input"
-                        aria-label="Minimum price"
-                      />
-                    </div>
-                    <span className="price-dash">–</span>
-                    <div className="price-field">
-                      <span className="field-currency">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="15000"
-                        value={filters.priceRange[1]}
-                        onChange={(e) => setFilters(prev => ({
-                          ...prev,
-                          priceRange: [prev.priceRange[0], Math.max(0, Number(e.target.value) || 0)]
-                        }))}
-                        className="price-num-input"
-                        aria-label="Maximum price"
-                      />
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="15000"
-                    step="500"
-                    value={filters.priceRange[1]}
-                    onChange={(e) => setFilters(prev => ({
-                      ...prev,
-                      priceRange: [prev.priceRange[0], Number(e.target.value)]
-                    }))}
-                    className="price-range-slider"
-                    aria-label="Maximum price slider"
-                  />
-                </div>
-              </div>
-
-              {/* 5. Stock Availability Filter */}
-              <div className="filter-group">
-                <span className="filter-group-title">AVAILABILITY</span>
-                <div className="filter-options">
-                  <label className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={filters.availability.includes('in-stock')}
-                      onChange={() => handleToggleFilter('availability', 'in-stock')}
-                    />
-                    <span className="custom-check" aria-hidden="true" />
-                    <span className="option-label">In Stock</span>
-                    <span className="option-count">
-                      ({products.filter(p => p.stock > 0).length})
-                    </span>
-                  </label>
-                  <label className="filter-option">
-                    <input
-                      type="checkbox"
-                      checked={filters.availability.includes('out-of-stock')}
-                      onChange={() => handleToggleFilter('availability', 'out-of-stock')}
-                    />
-                    <span className="custom-check" aria-hidden="true" />
-                    <span className="option-label">Out of Stock</span>
-                    <span className="option-count">
-                      ({products.filter(p => p.stock === 0).length})
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              {/* 6. Dynamic Categories (from MongoDB) */}
-              {categories.length > 0 && (
-                <div className="filter-group">
-                  <span className="filter-group-title">CATEGORIES</span>
-                  <div className="category-links-list">
-                    {categories.map(cat => (
-                      <button
-                        key={cat.slug || cat._id}
-                        type="button"
-                        className={`cat-sidebar-link ${categoryFilter === cat.slug ? 'active' : ''}`}
-                        onClick={() => {
-                          if (onPageChange) {
-                            onPageChange(cat.slug);
-                          }
-                        }}
-                      >
-                        <span className="cat-sidebar-name">{cat.name}</span>
-                        {cat.productCount !== undefined && (
-                          <span className="cat-sidebar-count">({cat.productCount})</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </aside>
-
             {/* Product Grid Area */}
             <main className="product-grid-container" aria-label="Footwear catalog">
               {loading ? (
@@ -963,27 +739,33 @@ function CollectionPage({
             </div>
 
             <div className="drawer-body">
-              {/* Gender */}
-              <div className="drawer-section">
-                <span className="drawer-section-title">GENDER</span>
-                <div className="filter-options">
-                  {[
-                    { id: 'men', label: 'Men' },
-                    { id: 'women', label: 'Women' },
-                    { id: 'unisex', label: 'Unisex' }
-                  ].map(({ id, label }) => (
-                    <label key={id} className="filter-option">
-                      <input
-                        type="checkbox"
-                        checked={filters.gender.includes(id)}
-                        onChange={() => handleToggleFilter('gender', id)}
-                      />
-                      <span className="custom-check" aria-hidden="true" />
-                      <span className="option-label">{label}</span>
-                    </label>
-                  ))}
+              {/* Gender Filter (shown on multi-gender catalog views, hidden on dedicated Men / Women collection pages) */}
+              {!['men', 'women'].includes(categoryFilter) && (
+                <div className="drawer-section">
+                  <span className="drawer-section-title">GENDER</span>
+                  <div className="filter-options">
+                    {[
+                      { id: 'men', label: 'Men' },
+                      { id: 'women', label: 'Women' },
+                      { id: 'unisex', label: 'Unisex' }
+                    ].map(({ id, label }) => {
+                      const count = products.filter(p => p.gender === id).length;
+                      return (
+                        <label key={id} className="filter-option">
+                          <input
+                            type="checkbox"
+                            checked={filters.gender.includes(id)}
+                            onChange={() => handleToggleFilter('gender', id)}
+                          />
+                          <span className="custom-check" aria-hidden="true" />
+                          <span className="option-label">{label}</span>
+                          <span className="option-count">({count})</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Sizes */}
               {availableSizes.length > 0 && (
@@ -999,29 +781,7 @@ function CollectionPage({
                           className={`size-filter-pill ${isSelected ? 'active' : ''}`}
                           onClick={() => handleToggleFilter('size', size)}
                         >
-                          {size.replace(/UK\s*/i, '')}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Heel Drop */}
-              {availableDrops.length > 0 && (
-                <div className="drawer-section">
-                  <span className="drawer-section-title">HEEL-TO-TOE DROP</span>
-                  <div className="drop-pill-grid">
-                    {availableDrops.map(drop => {
-                      const isSelected = filters.drop.includes(drop);
-                      return (
-                        <button
-                          key={drop}
-                          type="button"
-                          className={`drop-filter-pill ${isSelected ? 'active' : ''}`}
-                          onClick={() => handleToggleFilter('drop', drop)}
-                        >
-                          {drop}
+                          {size}
                         </button>
                       );
                     })}

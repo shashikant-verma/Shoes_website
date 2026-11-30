@@ -712,6 +712,7 @@ function App() {
               wishlist={wishlist}
               onToggleWishlist={handleToggleWishlist}
               onQuickView={(p) => setQuickViewProduct(p)}
+              onAddToCart={handleAddToCart}
             />
           )}
       

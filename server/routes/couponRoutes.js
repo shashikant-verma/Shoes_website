@@ -11,8 +11,8 @@ const {
 
 // Customer validation endpoint (supports optional Auth token if provided)
 const optionalAuth = (req, res, next) => {
-  const token = req.header('Authorization')?.replace('Bearer ', '');
-  if (!token) return next();
+  const token = req.header('Authorization')?.replace('Bearer ', '')?.trim();
+  if (!token || token === 'null' || token === 'undefined') return next();
   authenticate(req, res, next);
 };
 

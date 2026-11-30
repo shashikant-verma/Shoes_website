@@ -20,9 +20,13 @@ api.interceptors.request.use(
   async (config) => {
     const auth = localStorage.getItem('auth');
     if (auth) {
-      const { token } = JSON.parse(auth);
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+      try {
+        const { token } = JSON.parse(auth);
+        if (token && token !== 'null' && token !== 'undefined') {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+      } catch {
+        localStorage.removeItem('auth');
       }
     }
     return config;
@@ -59,10 +63,13 @@ api.interceptors.response.use(
       throw new Error('Cannot connect to the backend. Start MongoDB and the API server.');
     }
     
-    // Handle authentication errors
-    if (error.response?.status === 401) {
+    // Handle authentication errors (ignore login attempt failures)
+    if (error.response?.status === 401 && !originalRequest?.url?.includes('/auth/login')) {
+      const hadAuth = !!localStorage.getItem('auth');
       localStorage.removeItem('auth');
-      window.location.href = '/';
+      if (hadAuth && window.location.pathname !== '/') {
+        window.location.href = '/';
+      }
     }
     
     // Reset retry count for non-network errors

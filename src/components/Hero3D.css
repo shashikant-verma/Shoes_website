@@ -1,286 +1,557 @@
 /* ==========================================================================
-   SOLEVIBE — HERO 3D SHOWCASE COMPONENT
-   Visual Harmony: Nike Kinetic Power + On Running Precision Specs
+   SOLEVIBE — BURGUNDY STUDIO HERO COMPONENT
+   Fashion • Bold • Premium • Luxury Streetwear Aesthetic
+   Full-Width Top Title, 3-Column Editorial Grid & 4-Column Curved Wave Ribbon
    ========================================================================== */
 
 .hero-3d {
-  min-height: 85vh;
-  display: flex;
-  align-items: center;
-  padding: 3rem 0;
   position: relative;
-  background: var(--bg-page);
+  background: var(--bg-page, #F4EFEA);
+  color: var(--text-primary, #292323);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
+  padding-top: 1.5rem;
+  width: 100%;
 }
 
-.hero-3d::before {
-  content: '';
+.hero-archival-watermark {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: radial-gradient(
-    circle at 35% 50%,
-    rgba(255, 77, 46, 0.08) 0%,
-    rgba(0, 240, 255, 0.03) 40%,
-    transparent 70%
-  );
+  top: 14px;
+  right: 28px;
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #756B68;
+  opacity: 0.45;
   pointer-events: none;
+  text-transform: uppercase;
+  z-index: 2;
 }
 
-.hero-container {
+@media (max-width: 768px) {
+  .hero-archival-watermark {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   TOP ROW — Full-Width Oversized Title (SOLE VIBE)
+   Rendered BEFORE the 3-column grid so it never collides with side copy
+   ========================================================================== */
+.hero-top-title-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  margin-bottom: 0.5rem;
+  padding: 0 1rem;
+}
+
+.hero-top-title {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: clamp(5rem, 11vw, 10.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #351923;
+  opacity: 1;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   MAIN GRID: 3 Columns (Left Editorial 28%, Center Sneaker 44%, Right Editorial 28%)
+   ========================================================================== */
+.hero-middle-grid {
+  position: relative;
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 var(--space-6, 1.5rem);
+  padding: 0 2.5rem 1.5rem 2.5rem;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 4rem;
+  grid-template-columns: 28% 44% 28%;
   align-items: center;
-  width: 100%;
-}
-
-/* Left Side - Interactive 3D Model Showcase */
-.hero-left {
-  position: relative;
-  min-height: 520px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.canvas-wrapper {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-2xl, 24px);
-  overflow: visible;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  position: relative;
-}
-
-.hero-3d-shoe-frame {
-  width: 100%;
-  min-height: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-/* Right Side - Telemetry Specs & Copy */
-.hero-right {
   z-index: 10;
-  padding: 1.5rem 0;
+  min-height: 480px;
+}
+
+/* ==========================================================================
+   LEFT EDITORIAL COLUMN (28% width)
+   PREMIUM kicker, Crafted For Greatness heading, short text, 40px line, CTA
+   ========================================================================== */
+.hero-left-editorial {
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  padding-right: 1.5rem;
 }
 
-.telemetry-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.4rem 0.875rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  margin-bottom: 1.5rem;
-  box-shadow: var(--shadow-sm);
-  width: fit-content;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-kinetic-red);
-}
-
-.status-dot.pulse-glow {
-  box-shadow: 0 0 10px rgba(255, 77, 46, 0.6);
-  animation: pulse-dot 2s infinite ease-in-out;
-}
-
-@keyframes pulse-dot {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.75;
-  }
-}
-
-.hero-title {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.hero-title .display-xl {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-  text-transform: uppercase;
-}
-
-.hero-title .headline-lg {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+.hero-kicker-label {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-kinetic-red);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--color-rose-red, #A52A45);
+  margin-bottom: 0.85rem;
+  display: inline-block;
 }
 
-.hero-quote {
-  max-width: 520px;
-  margin-bottom: 2rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  font-family: var(--font-sans);
-  font-size: 1.05rem;
-}
-
-.hero-metrics {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  margin-bottom: 2.25rem;
-  padding: 1.25rem 1.75rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl, 16px);
-  box-shadow: var(--shadow-sm);
-  width: fit-content;
-}
-
-.metric-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.metric-value {
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--text-primary);
+.hero-editorial-title {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: clamp(2.4rem, 3.8vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: -0.02em;
+  color: var(--color-burgundy-deep, #351923);
+  margin: 0 0 1.25rem 0;
 }
 
-.metric-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.hero-editorial-desc {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: #756B68;
+  max-width: 300px;
+  margin: 0 0 1.25rem 0;
 }
 
-.metric-divider {
-  width: 1px;
-  height: 36px;
-  background: var(--border-subtle);
+/* 40px Horizontal Line in #351923 */
+.hero-editorial-line {
+  width: 40px;
+  height: 2px;
+  background: #351923;
+  margin-bottom: 1.75rem;
 }
 
-.hero-actions {
+.hero-cta-group {
   display: flex;
-  gap: 1rem;
+  align-items: center;
 }
 
-.hero-actions .btn-primary {
+/* Rectangular or subtly rounded Burgundy SHOP COLLECTION button */
+.btn-hero-burgundy {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.875rem 2rem;
-  background: var(--color-slate-900);
-  color: var(--color-white);
-  border: 1px solid var(--color-slate-900);
-  border-radius: var(--radius-full);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
+  padding: 0.95rem 2rem;
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-warm-ivory, #F4EFEA);
+  border: 1px solid var(--color-burgundy-deep, #351923);
+  border-radius: 4px;
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.825rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(53, 25, 35, 0.18);
 }
 
-.hero-actions .btn-primary:hover {
-  background: var(--color-kinetic-red);
-  border-color: var(--color-kinetic-red);
-  color: var(--color-white);
+.btn-hero-burgundy:hover {
+  background: var(--color-rose-red, #A52A45);
+  border-color: var(--color-rose-red, #A52A45);
+  color: #FFFFFF;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 10px 25px rgba(165, 42, 69, 0.25);
 }
 
-.hero-actions .btn-icon {
-  font-size: 16px;
+.btn-hero-burgundy .btn-icon {
+  font-size: 1.1rem;
   transition: transform 0.2s ease;
 }
 
-.hero-actions .btn-primary:hover .btn-icon {
+.btn-hero-burgundy:hover .btn-icon {
   transform: translateX(4px);
 }
 
-/* Responsive adjustments */
+/* ==========================================================================
+   CENTER COLUMN (44% width) — Transparent Cutout Burgundy Sneaker
+   Desktop margin-top: -7rem; rotate(-18deg) scale(1.15); zero bounding box
+   Visibly overlaps the middle of SOLE VIBE letters
+   ========================================================================== */
+.hero-center-sneaker-layer {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: -7rem;
+}
+
+.hero-sneaker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.hero-main-sneaker-image {
+  max-width: 100%;
+  width: 540px;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  background: transparent !important;
+  transform: rotate(-18deg) scale(1.15);
+  filter: drop-shadow(0 32px 35px rgba(53, 25, 35, 0.32));
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-center-sneaker-layer:hover .hero-main-sneaker-image {
+  transform: rotate(-16deg) scale(1.18);
+}
+
+/* ==========================================================================
+   RIGHT EDITORIAL COLUMN (28% width)
+   Circular Emblem with Crown, EXCLUSIVE label, Large 01 / 500 counter
+   ========================================================================== */
+.hero-right-editorial {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 380px;
+  padding-left: 1.5rem;
+}
+
+.hero-certified-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 1.5px dashed #351923;
+  padding: 0.5rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 16px rgba(53, 25, 35, 0.06);
+}
+
+.seal-crown-icon {
+  width: 24px;
+  height: 20px;
+  color: var(--color-rose-red, #A52A45);
+  margin-bottom: 0.3rem;
+}
+
+.seal-label {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #351923;
+  text-transform: uppercase;
+  max-width: 90px;
+}
+
+.hero-exclusive-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  border-top: 1.5px solid #351923;
+  padding-top: 0.85rem;
+}
+
+.exclusive-kicker {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #756B68;
+  margin-bottom: 0.25rem;
+}
+
+.exclusive-number {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-burgundy-deep, #351923);
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.exclusive-total {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #756B68;
+}
+
+/* ==========================================================================
+   BOTTOM CURVED BURGUNDY RIBBON (Organic SVG Wave + Solid Deep Burgundy Band)
+   Four Columns: 1. Crown, 2. Leaf, 3. Shield, 4. Story Mini Card
+   ========================================================================== */
+.hero-bottom-ribbon-wrapper {
+  position: relative;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* Organic SVG Wave Separator */
+.hero-wave-divider {
+  width: 100%;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.hero-wave-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 50px;
+}
+
+/* Solid Deep Burgundy Band */
+.hero-bottom-ribbon {
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-warm-ivory, #F4EFEA);
+  padding: 1.5rem 2rem 2.25rem 2rem;
+}
+
+.ribbon-container {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.25fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.ribbon-col-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pillar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pillar-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.pillar-title {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-warm-ivory, #F4EFEA);
+  margin: 0;
+}
+
+.pillar-desc {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-soft-beige, #D8C8B8);
+  margin: 0;
+  padding-left: 1.85rem;
+}
+
+/* Column 4: Ivory Mini Card (The Sole Vibe Story) */
+.ribbon-story-col {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ribbon-story-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--color-warm-ivory, #F4EFEA);
+  color: var(--text-primary, #292323);
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  max-width: 320px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.ribbon-story-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.story-thumb-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--color-burgundy-deep, #351923);
+}
+
+.story-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  background: rgba(53, 25, 35, 0.85);
+  color: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  padding-left: 2px;
+}
+
+.story-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.story-title {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-burgundy-deep, #351923);
+  margin: 0;
+}
+
+.story-desc {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-secondary, #756B68);
+  margin: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Tablets & Mobile)
+   ========================================================================== */
 @media (max-width: 1024px) {
-  .hero-container {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+  .hero-middle-grid {
+    grid-template-columns: 32% 40% 28%;
+    padding: 0 1.5rem 1rem 1.5rem;
+    min-height: auto;
+  }
+  
+  .hero-center-sneaker-layer {
+    margin-top: -4rem;
+  }
+  
+  .hero-main-sneaker-image {
+    width: 440px;
+    transform: rotate(-14deg) scale(1.05);
   }
 
-  .hero-left {
-    min-height: 420px;
-    order: 2;
+  .ribbon-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
   }
 
-  .hero-right {
-    order: 1;
-    text-align: center;
-    align-items: center;
-  }
-
-  .hero-metrics {
-    margin-left: auto;
-    margin-right: auto;
+  .ribbon-story-col {
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 768px) {
   .hero-3d {
-    padding: 2rem 0;
+    padding-top: 1rem;
   }
 
-  .hero-left {
-    min-height: 340px;
+  .hero-top-title-row {
+    margin-bottom: 0.25rem;
   }
 
-  .hero-metrics {
-    width: 100%;
+  .hero-top-title {
+    font-size: clamp(3.2rem, 13vw, 5.5rem);
+  }
+
+  .hero-middle-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1.25rem 1.5rem 1.25rem;
+    text-align: center;
+  }
+
+  .hero-left-editorial {
+    align-items: center;
+    padding-right: 0;
+    order: 2;
+  }
+
+  .hero-editorial-desc {
+    max-width: 100%;
+  }
+
+  .hero-editorial-line {
+    margin: 0 auto 1.5rem auto;
+  }
+
+  .hero-center-sneaker-layer {
+    margin-top: -1.5rem;
+    order: 1;
+  }
+
+  .hero-main-sneaker-image {
+    width: 320px;
+    transform: rotate(-10deg) scale(1);
+  }
+
+  .hero-right-editorial {
+    flex-direction: row;
+    align-items: center;
     justify-content: space-around;
-    gap: 1rem;
-    padding: 1rem;
-  }
-
-  .metric-value {
-    font-size: 20px;
-  }
-
-  .hero-actions {
+    min-height: auto;
+    padding-left: 0;
+    order: 3;
     width: 100%;
+    margin-top: 1rem;
   }
 
-  .hero-actions .btn-primary {
+  .ribbon-container {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .ribbon-story-card {
+    max-width: 100%;
     width: 100%;
-    justify-content: center;
   }
 }

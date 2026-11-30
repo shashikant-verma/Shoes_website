@@ -602,27 +602,28 @@
 .btn-pdp-buy-now {
   flex: 1;
   height: 52px;
-  background: #111827;
-  color: #ffffff;
-  border: none;
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-ivory, #F4EFEA);
+  border: 1px solid var(--color-burgundy-deep, #351923);
   border-radius: var(--radius-full, 9999px);
   font-family: var(--font-sans, inherit);
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 14px rgba(53, 25, 35, 0.2);
 }
 
 .btn-pdp-buy-now:hover:not(:disabled) {
-  background: #000000;
+  background: var(--color-rose-red, #A52A45);
+  border-color: var(--color-rose-red, #A52A45);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 18px rgba(165, 42, 69, 0.3);
 }
 
 .btn-pdp-buy-now:disabled {
@@ -648,14 +649,14 @@
 }
 
 .pdp-wishlist-toggle:hover {
-  border-color: var(--color-kinetic-red, #ff4d2e);
-  color: var(--color-kinetic-red, #ff4d2e);
+  border-color: var(--color-rose-red, #A52A45);
+  color: var(--color-rose-red, #A52A45);
   transform: scale(1.05);
 }
 
 .pdp-wishlist-toggle.active {
-  color: var(--color-kinetic-red, #ff4d2e);
-  border-color: rgba(255, 77, 46, 0.4);
+  color: var(--color-rose-red, #A52A45);
+  border-color: var(--color-rose-red, #A52A45);
   background: #fff;
 }
 

@@ -1,69 +1,88 @@
 /* ==========================================================================
-   SOLEVIBE — AUTHORITATIVE DESIGN SYSTEM TOKENS & FOUNDATIONS
-   Derived directly from design.md specification.
-   Visual Direction: Nike (Athletic Boldness) + New Balance (Lifestyle) + On Running (Precision)
+   SOLEVIBE — BURGUNDY STUDIO LUXURY DESIGN SYSTEM
+   Visual Identity: Fashion • Bold • Premium • Luxury Streetwear
+   Palette: Deep Burgundy (#351923), Warm Ivory (#F4EFEA), Rose Red (#A52A45),
+            Soft Beige (#D8C8B8), Pure White (#FFFFFF), Espresso (#292323)
    ========================================================================== */
 
-/* Web Fonts Import: Display (Outfit), Body (Manrope), Technical Specs (JetBrains Mono) */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+/* Web Fonts Import: Luxury Display (Playfair Display, Cinzel, Outfit), Body (Manrope), Technical Specs (JetBrains Mono) */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,700&display=swap');
 
 :root {
   /* ==========================================================================
-     1. Primitive Color Swatches (Core Palette)
+     1. Primitive Color Swatches (Burgundy Studio Core Palette)
      ========================================================================== */
   
-  /* Core Neutrals (Alabaster & Charcoal Foundation) */
-  --color-white:        #FFFFFF;
-  --color-alabaster:    #F9FAFB;  /* Page canvas wash */
-  --color-platinum:     #F3F4F6;  /* Card surface alt */
-  --color-line-subtle:  #E5E7EB;  /* Hairline borders */
-  --color-line-strong:  #D1D5DB;  /* Input borders */
-  --color-slate-400:    #9CA3AF;  /* Muted metadata */
-  --color-slate-600:    #4B5563;  /* Secondary body */
-  --color-slate-800:    #1F2937;  /* Subheadings & bold labels */
-  --color-slate-900:    #111827;  /* Deep Charcoal (Primary text & branding) */
-  --color-black:        #000000;
+  /* Core Brand Colors */
+  --color-burgundy-deep:    #351923;  /* Deep Burgundy (Primary Brand Anchor, Buttons, Footers, Headings) */
+  --color-burgundy-dark:    #240D15;  /* Deepest Oxblood / Base Canvas in Dark Panels */
+  --color-burgundy-hover:   #4A2230;  /* Lighter Burgundy for active states */
+  --color-rose-red:         #A52A45;  /* Rose Red (Primary Accent, Button Hover, Sale Badges) */
+  --color-rose-red-hover:   #8C223A;  /* Deep Rose Red */
+  
+  /* Core Neutrals (Warm Ivory & Soft Beige Canvas) */
+  --color-warm-ivory:       #F4EFEA;  /* Warm Ivory (Page Canvas Wash & Card Surface Alt) */
+  --color-soft-beige:       #D8C8B8;  /* Soft Beige (Secondary Surfaces, Architectural Dividers) */
+  --color-border-subtle:    #E5DAD3;  /* Subtle Hairline Borders */
+  --color-pure-white:       #FFFFFF;  /* Pure White (Product Card Canvases, Modals) */
+  --color-text-primary:     #292323;  /* Near-Black Espresso (Headlines & High-Contrast Body) */
+  --color-text-secondary:   #756B68;  /* Warm Charcoal (Secondary Descriptions & Subtitles) */
+  --color-text-muted:       #8E827F;  /* Subdued Labels, Captions, Micro-specs */
 
-  /* Brand Accents */
-  --color-kinetic-red:   #FF4D2E;  /* Primary brand vermilion */
-  --color-kinetic-hover: #E03E22;  /* Primary hover state */
-  --color-racing-crimson:#C9232D;  /* Deep accent / Sale highlights */
-  --color-racing-dark:   #9F1823;
-  --color-volt-lime:     #D4FF00;  /* High-visibility badge highlight */
-  --color-cyber-cyan:    #00F0FF;  /* Technical telemetry highlight */
+  /* Legacy Backward-Compatibility Primitives */
+  --color-white:        var(--color-pure-white);
+  --color-alabaster:    var(--color-warm-ivory);
+  --color-platinum:     #EFE7DE;
+  --color-line-subtle:  var(--color-border-subtle);
+  --color-line-strong:  var(--color-soft-beige);
+  --color-slate-400:    var(--color-text-muted);
+  --color-slate-600:    var(--color-text-secondary);
+  --color-slate-800:    var(--color-burgundy-deep);
+  --color-slate-900:    var(--color-text-primary);
+  --color-black:        #1A0C11;
+
+  /* Brand Accents Mapped to Burgundy Studio */
+  --color-kinetic-red:   var(--color-burgundy-deep);
+  --color-kinetic-hover: var(--color-rose-red);
+  --color-racing-crimson:var(--color-rose-red);
+  --color-racing-dark:   var(--color-burgundy-deep);
+  --color-volt-lime:     var(--color-rose-red);
+  --color-cyber-cyan:    var(--color-burgundy-deep);
 
   /* Semantic State Colors */
-  --color-success:      #10B981;  /* Verified address, in-stock, success toast */
-  --color-warning:      #F59E0B;  /* Low stock alert, coupon reminder */
-  --color-danger:       #EF4444;  /* Validation errors, out of stock, delete */
-  --color-info:         #3B82F6;  /* Order tracking updates */
+  --color-success:      #2A6A4E;  /* Refined Forest/Emerald */
+  --color-warning:      #B45309;  /* Warm Amber/Bronze */
+  --color-danger:       #A52A45;  /* Rose Red for errors */
+  --color-info:         #351923;  /* Deep Burgundy for updates */
 
   /* ==========================================================================
-     2. Semantic Token Mapping (Storefront Light Theme)
+     2. Semantic Token Mapping (Storefront Warm Ivory Theme)
      ========================================================================== */
-  --bg-page:            var(--color-alabaster);
-  --bg-surface:         var(--color-white);
-  --bg-surface-subtle:  var(--color-alabaster);
-  --bg-surface-muted:   var(--color-platinum);
+  --bg-page:            var(--color-warm-ivory);
+  --bg-surface:         var(--color-pure-white);
+  --bg-surface-subtle:  var(--color-warm-ivory);
+  --bg-surface-muted:   var(--color-soft-beige);
+  --bg-surface-warm:    #EFE7DE;
+  --bg-footer:          var(--color-burgundy-deep);
   
-  --text-primary:       var(--color-slate-900);
-  --text-secondary:     var(--color-slate-600);
-  --text-muted:         var(--color-slate-400);
-  --text-inverted:      var(--color-white);
+  --text-primary:       var(--color-text-primary);
+  --text-secondary:     var(--color-text-secondary);
+  --text-muted:         var(--color-text-muted);
+  --text-inverted:      var(--color-warm-ivory);
   
-  --border-subtle:      var(--color-line-subtle);
-  --border-strong:      var(--color-line-strong);
-  --border-focus:       var(--color-kinetic-red);
+  --border-subtle:      var(--color-border-subtle);
+  --border-strong:      var(--color-soft-beige);
+  --border-focus:       var(--color-burgundy-deep);
   
-  --accent-primary:       var(--color-kinetic-red);
-  --accent-primary-hover: var(--color-kinetic-hover);
-  --accent-contrast:      var(--color-white);
+  --accent-primary:       var(--color-burgundy-deep);
+  --accent-primary-hover: var(--color-rose-red);
+  --accent-contrast:      var(--color-warm-ivory);
 
-  /* Legacy Backward-Compatibility Aliases (Preserves existing components) */
-  --white:              var(--color-white);
-  --black:              var(--color-black);
-  --paper:              var(--color-white);
-  --wash:               var(--color-alabaster);
+  /* Legacy Backward-Compatibility Aliases */
+  --white:              var(--color-pure-white);
+  --black:              var(--color-text-primary);
+  --paper:              var(--color-pure-white);
+  --wash:               var(--color-warm-ivory);
   --line:               var(--border-subtle);
   --ink:                var(--text-primary);
   --ink-soft:           var(--text-secondary);
@@ -75,13 +94,13 @@
   --surface-tertiary:   var(--bg-surface-muted);
   --border-light:       var(--border-subtle);
   --border-medium:      var(--border-strong);
-  --border-dark:        var(--color-slate-400);
-  --accent-orange:      var(--color-kinetic-red);
-  --brand-red:          var(--color-kinetic-red);
-  --brand-red-dark:     var(--color-kinetic-hover);
-  --kinetic-red:        var(--color-kinetic-red);
-  --hover-bg:           var(--bg-surface-subtle);
-  --focus-ring:         rgba(255, 77, 46, 0.2);
+  --border-dark:        var(--color-soft-beige);
+  --accent-orange:      var(--color-burgundy-deep);
+  --brand-red:          var(--color-burgundy-deep);
+  --brand-red-dark:     var(--color-rose-red);
+  --kinetic-red:        var(--color-burgundy-deep);
+  --hover-bg:           var(--bg-surface-warm);
+  --focus-ring:         rgba(53, 25, 35, 0.2);
   --success:            var(--color-success);
   --warning:            var(--color-warning);
   --error:              var(--color-danger);
@@ -90,12 +109,15 @@
 
   /* ==========================================================================
      3. Typography Hierarchy & Font Stacks
-     Visual Truth: 'Outfit' for Display/Headings, 'Manrope' for Body/UI
      ========================================================================== */
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body:    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:    'JetBrains Mono', 'SF Mono', Consolas, Monaco, monospace;
-  --font-primary: var(--font-body);
+  --font-display:   'Playfair Display', Georgia, serif;
+  --font-serif:     'Playfair Display', Georgia, serif;
+  --font-brand:     'Playfair Display', Georgia, serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
+  --font-body:      'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:      'Manrope', sans-serif;
+  --font-mono:      'JetBrains Mono', 'SF Mono', Consolas, Monaco, monospace;
+  --font-primary:   var(--font-body);
 
   /* ==========================================================================
      4. 8-Point Spacing Scale
@@ -342,43 +364,43 @@ p {
   transform: none !important;
 }
 
-/* Primary CTA: Solid Vermilion Pill */
+/* Primary CTA: Solid Deep Burgundy Pill with Ivory Text */
 .btn-primary {
   height: 50px;
   padding: 0 var(--space-6);
-  background: var(--color-kinetic-red);
-  color: var(--color-white);
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-warm-ivory, #F4EFEA);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 14px rgba(53, 25, 35, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-rose-red, #A52A45);
+  box-shadow: 0 6px 20px rgba(165, 42, 69, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Secondary CTA: Deep Burgundy Outline */
+.btn-secondary {
+  height: 50px;
+  padding: 0 var(--space-6);
+  background: transparent;
+  color: var(--color-burgundy-deep, #351923);
+  border: 1.5px solid var(--color-burgundy-deep, #351923);
   border-radius: var(--radius-full);
   font-size: 0.875rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  box-shadow: 0 4px 14px rgba(255, 77, 46, 0.28);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-kinetic-hover);
-  box-shadow: 0 6px 20px rgba(255, 77, 46, 0.4);
-  transform: translateY(-1px);
-}
-
-/* Secondary CTA: Solid Charcoal or Charcoal Outline */
-.btn-secondary {
-  height: 50px;
-  padding: 0 var(--space-6);
-  background: transparent;
-  color: var(--color-slate-900);
-  border: 1.5px solid var(--color-slate-900);
-  border-radius: var(--radius-full);
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-slate-900);
-  color: var(--color-white);
+  background: var(--color-burgundy-deep, #351923);
+  color: var(--color-warm-ivory, #F4EFEA);
   transform: translateY(-1px);
 }
 

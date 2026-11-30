@@ -51,22 +51,24 @@ function Footer({ onPageChange }) {
               onClick={() => onPageChange && onPageChange('home')}
               style={{ cursor: 'pointer' }}
             >
-              <span className="brand-icon">⚡</span>
+              <svg className="footer-crown-icon" viewBox="0 0 24 18" fill="currentColor">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
               <span className="brand-text">SOLE</span>
               <span className="brand-subtitle">VIBE</span>
             </div>
-            <p className="body-sm footer-tagline">
-              Thoughtfully designed footwear engineered for everyday movement, comfort, and versatile athletic style.
+            <p className="footer-tagline">
+              Finest selected materials and carbon plate geometries engineered for superior agility and maximum ground force.
             </p>
             <div className="social-links">
               <a 
-                href="https://instagram.com" 
+                href="https://facebook.com" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="social-link" 
-                aria-label="Instagram"
+                aria-label="Facebook"
               >
-                <span>IG</span>
+                <span>f</span>
               </a>
               <a 
                 href="https://twitter.com" 
@@ -78,65 +80,62 @@ function Footer({ onPageChange }) {
                 <span>𝕏</span>
               </a>
               <a 
-                href="https://youtube.com" 
+                href="https://instagram.com" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="social-link" 
-                aria-label="YouTube"
+                aria-label="Instagram"
               >
-                <span>YT</span>
+                <span>ig</span>
               </a>
               <a 
-                href="https://strava.com" 
+                href="https://linkedin.com" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="social-link" 
-                aria-label="Strava Running Club"
+                aria-label="LinkedIn"
               >
-                <span>ST</span>
+                <span>in</span>
               </a>
             </div>
           </div>
 
           <div className="footer-links">
             <div className="footer-column">
-              <h3 className="footer-heading telemetry-label">SHOP COLLECTIONS</h3>
+              <h3 className="footer-heading">COLLECTIONS</h3>
               <ul className="footer-list">
-                <li><button type="button" onClick={() => onPageChange && onPageChange('shop')} className="footer-link-btn">All Footwear</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('men')} className="footer-link-btn">Men's Footwear</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('women')} className="footer-link-btn">Women's Footwear</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('running')} className="footer-link-btn">Road Running</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('trail')} className="footer-link-btn">Trail & Alpine</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('sale')} className="footer-link-btn">Sale & Drops</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('shop')} className="footer-link-btn">All Shoes</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('men')} className="footer-link-btn">Men</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('women')} className="footer-link-btn">Women</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('shop')} className="footer-link-btn">Limited Drop</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('accessories')} className="footer-link-btn">Care Kit</button></li>
               </ul>
             </div>
 
             <div className="footer-column">
-              <h3 className="footer-heading telemetry-label">CUSTOMER CARE</h3>
+              <h3 className="footer-heading">SUPPORT</h3>
               <ul className="footer-list">
-                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">Help Center & FAQ</button></li>
-                <li><button type="button" onClick={() => setSupportTopic('shipping')} className="footer-link-btn">Shipping & Delivery</button></li>
-                <li><button type="button" onClick={() => setSupportTopic('returns')} className="footer-link-btn">7-Day Returns & Exchanges</button></li>
-                <li><button type="button" onClick={() => setSupportTopic('contact')} className="footer-link-btn">Contact Concierge</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('orders')} className="footer-link-btn">Track My Order</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">FAQ</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('shipping')} className="footer-link-btn">Shipping</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('returns')} className="footer-link-btn">Returns</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('contact')} className="footer-link-btn">Contact</button></li>
               </ul>
             </div>
 
             <div className="footer-column">
-              <h3 className="footer-heading telemetry-label">EXPLORE</h3>
+              <h3 className="footer-heading">HERITAGE</h3>
               <ul className="footer-list">
-                <li><button type="button" onClick={() => onPageChange && onPageChange('running')} className="footer-link-btn">Road Running</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('trail')} className="footer-link-btn">Trail & Outdoor</button></li>
-                <li><button type="button" onClick={() => onPageChange && onPageChange('shop')} className="footer-link-btn">All Collections</button></li>
-                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">Care & Maintenance</button></li>
-                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">Quality Assurance</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('about')} className="footer-link-btn">Our Story</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">Sustainability</button></li>
+                <li><button type="button" onClick={() => setSupportTopic('faq')} className="footer-link-btn">Press</button></li>
+                <li><button type="button" onClick={() => onPageChange && onPageChange('shop')} className="footer-link-btn">Ateliers</button></li>
               </ul>
             </div>
 
-            <div className="footer-column">
-              <h3 className="footer-heading telemetry-label">JOIN SOLEVIBE CLUB</h3>
-              <p className="body-sm footer-newsletter-text">
-                Receive priority updates on new seasonal footwear drops, athletic insights, and member-exclusive offers.
+            <div className="footer-column footer-newsletter-col">
+              <h3 className="footer-heading">THE INSIDER JOURNAL</h3>
+              <p className="footer-newsletter-text">
+                Sign up to our newsletter for private releases and atelier notes.
               </p>
               <form onSubmit={handleNewsletterSubmit} className="newsletter-form-footer">
                 <div className="newsletter-input-wrap">
@@ -145,8 +144,8 @@ function Footer({ onPageChange }) {
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     className="newsletter-input-field" 
-                    placeholder="Enter athlete email"
-                    aria-label="Enter athlete email address"
+                    placeholder="Email address"
+                    aria-label="Email address"
                     required
                     disabled={newsletterLoading}
                   />
@@ -160,7 +159,7 @@ function Footer({ onPageChange }) {
                   </button>
                 </div>
                 {newsletterMsg && (
-                  <p className={`newsletter-success-msg ${newsletterSubscribed ? 'success' : 'error'}`} style={{ color: newsletterSubscribed ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                  <p className={`newsletter-success-msg ${newsletterSubscribed ? 'success' : 'error'}`}>
                     {newsletterSubscribed ? '✓ ' : '⚠ '}{newsletterMsg}
                   </p>
                 )}
@@ -175,27 +174,24 @@ function Footer({ onPageChange }) {
         {/* Bottom Section */}
         <div className="footer-bottom">
           <div className="footer-bottom-left">
-            <p className="telemetry-label copyright-label">
-              © {currentYear} SOLEVIBE FOOTWEAR CO. ALL RIGHTS RESERVED.
+            <p className="copyright-label">
+              © {currentYear} SOLE VIBE. All Rights Reserved.
             </p>
             <div className="footer-legal">
               <button type="button" onClick={() => setSupportTopic('faq')} className="footer-legal-btn">Privacy Policy</button>
-              <span className="footer-dot">•</span>
+              <span className="footer-dot">|</span>
               <button type="button" onClick={() => setSupportTopic('faq')} className="footer-legal-btn">Terms of Service</button>
-              <span className="footer-dot">•</span>
-              <button type="button" onClick={() => setSupportTopic('shipping')} className="footer-legal-btn">Delivery Terms</button>
             </div>
           </div>
 
           <div className="footer-bottom-right">
             <div className="payment-methods">
-              <span className="telemetry-label secure-badge">SECURE ENCRYPTED CHECKOUT:</span>
               <div className="payment-badges-row">
-                <span className="payment-pill-tag">RAZORPAY</span>
+                <span className="payment-pill-tag">VISA</span>
+                <span className="payment-pill-tag">MC</span>
+                <span className="payment-pill-tag">AMEX</span>
                 <span className="payment-pill-tag">UPI</span>
-                <span className="payment-pill-tag">RUPAY</span>
-                <span className="payment-pill-tag">CARDS</span>
-                <span className="payment-pill-tag">NETBANKING</span>
+                <span className="payment-pill-tag">RAZORPAY</span>
               </div>
             </div>
           </div>

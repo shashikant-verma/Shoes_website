@@ -4,6 +4,9 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
 
 const getAuthHeaders = () => {
   const token = authService.getToken();
+  if (!token || token === 'null' || token === 'undefined') {
+    return { headers: {} };
+  }
   return {
     headers: {
       Authorization: `Bearer ${token}`
