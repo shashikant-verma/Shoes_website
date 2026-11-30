@@ -37,7 +37,7 @@ const DashboardIcons = {
   )
 };
 
-function Dashboard() {
+function Dashboard({ analyticsMode = false }) {
   const [overview, setOverview] = useState({
     totalRevenue: 0,
     netRevenue: 0,
@@ -219,16 +219,18 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <div className="dashboard">
+      <div className={`dashboard ${analyticsMode ? 'dashboard-analytics' : 'dashboard-overview'}`}>
         <div className="dashboard-header">
           <div>
-            <h1 className="dashboard-title">Analytics & Reports Dashboard</h1>
-            <p className="dashboard-subtitle">Authoritative real-time store metrics & intelligence</p>
+            <h1 className="dashboard-title">{analyticsMode ? 'Analytics & Reports' : 'Store Overview'}</h1>
+            <p className="dashboard-subtitle">
+              {analyticsMode ? 'Authoritative real-time store metrics & intelligence' : 'A quick view of your store performance and recent activity'}
+            </p>
           </div>
         </div>
         <div className="dashboard-loading">
           <div className="loading-spinner"></div>
-          <p>Calculating backend analytics...</p>
+          <p>{analyticsMode ? 'Calculating backend analytics...' : 'Loading your store overview...'}</p>
         </div>
       </div>
     );
@@ -236,16 +238,18 @@ function Dashboard() {
 
   if (error) {
     return (
-      <div className="dashboard">
+      <div className={`dashboard ${analyticsMode ? 'dashboard-analytics' : 'dashboard-overview'}`}>
         <div className="dashboard-header">
           <div>
-            <h1 className="dashboard-title">Analytics & Reports Dashboard</h1>
-            <p className="dashboard-subtitle">Authoritative real-time store metrics & intelligence</p>
+            <h1 className="dashboard-title">{analyticsMode ? 'Analytics & Reports' : 'Store Overview'}</h1>
+            <p className="dashboard-subtitle">
+              {analyticsMode ? 'Authoritative real-time store metrics & intelligence' : 'A quick view of your store performance and recent activity'}
+            </p>
           </div>
         </div>
         <div className="dashboard-error">
           <div className="error-icon">⚠️</div>
-          <h3>Unable to load analytics</h3>
+          <h3>{analyticsMode ? 'Unable to load analytics' : 'Unable to load store overview'}</h3>
           <p>{error}</p>
           <button className="btn btn-primary" onClick={loadDashboardAnalytics}>
             Try Again
@@ -258,7 +262,7 @@ function Dashboard() {
   const maxRevenueTrend = Math.max(...salesTrend.map(t => t.revenue), 1);
 
   return (
-    <div className="dashboard">
+    <div className={`dashboard ${analyticsMode ? 'dashboard-analytics' : 'dashboard-overview'}`}>
       {/* Toast Alert */}
       {toast && (
         <div className={`dash-toast dash-toast-${toast.type}`}>
@@ -269,25 +273,31 @@ function Dashboard() {
       {/* Header & Date Filter Bar */}
       <div className="dashboard-header">
         <div>
-          <h1 className="dashboard-title">Analytics & Reports Dashboard</h1>
-          <p className="dashboard-subtitle">Authoritative backend store metrics & business performance</p>
+          <h1 className="dashboard-title">{analyticsMode ? 'Analytics & Reports' : 'Store Overview'}</h1>
+          <p className="dashboard-subtitle">
+            {analyticsMode ? 'Authoritative backend store metrics & business performance' : 'A quick view of your store performance and recent activity'}
+          </p>
         </div>
 
         <div className="dash-actions">
-          <button
-            className="btn btn-export"
-            disabled={exporting}
-            onClick={() => handleExportCSV('sales')}
-          >
-            📥 Export Sales CSV
-          </button>
-          <button
-            className="btn btn-export"
-            disabled={exporting}
-            onClick={() => handleExportCSV('products')}
-          >
-            📦 Export Products CSV
-          </button>
+          {analyticsMode && (
+            <>
+              <button
+                className="btn btn-export"
+                disabled={exporting}
+                onClick={() => handleExportCSV('sales')}
+              >
+                📥 Export Sales CSV
+              </button>
+              <button
+                className="btn btn-export"
+                disabled={exporting}
+                onClick={() => handleExportCSV('products')}
+              >
+                📦 Export Products CSV
+              </button>
+            </>
+          )}
           <button className="btn btn-primary" onClick={loadDashboardAnalytics}>
             ↻ Refresh
           </button>
@@ -409,6 +419,32 @@ function Dashboard() {
           </div>
         </div>
       </div>
+
+      {!analyticsMode && (
+        <section className="dashboard-quick-actions" aria-label="Store management shortcuts">
+          <div>
+            <h2>Manage your store</h2>
+            <p>Jump straight to the tasks you use most.</p>
+          </div>
+          <div className="dashboard-shortcut-list">
+            {[
+              { label: 'View orders', section: 'orders' },
+              { label: 'Manage products', section: 'products' },
+              { label: 'Check inventory', section: 'inventory' },
+              { label: 'Open analytics', section: 'analytics' }
+            ].map(action => (
+              <button
+                key={action.section}
+                type="button"
+                className="dashboard-shortcut"
+                onClick={() => window.AdminNavigationHandler && window.AdminNavigationHandler(action.section)}
+              >
+                {action.label}<span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Main Analytics Grid */}
       <div className="dashboard-grid">

@@ -387,6 +387,37 @@
   border: 1px solid #E5DAD3;
 }
 
+.empty-coupons-box {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.empty-coupons-box strong {
+  color: #351923;
+  font-size: 15px;
+}
+
+.empty-coupons-box p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.coupon-empty-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(165, 42, 69, 0.08);
+  color: #A52A45;
+  font-size: 21px;
+  font-weight: 700;
+}
+
 .manager-alert {
   padding: 12px 18px;
   border-radius: 10px;

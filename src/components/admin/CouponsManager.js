@@ -175,7 +175,11 @@ function CouponsManager() {
         {loading ? (
           <div className="loading-spinner-box">Loading coupons...</div>
         ) : coupons.length === 0 ? (
-          <div className="empty-coupons-box">No coupons found. Create your first coupon code!</div>
+          <div className="empty-coupons-box">
+            <span className="coupon-empty-icon" aria-hidden="true">%</span>
+            <strong>No discount codes yet</strong>
+            <p>Create a coupon to launch your first store promotion.</p>
+          </div>
         ) : (
           <table className="coupons-table">
             <thead>

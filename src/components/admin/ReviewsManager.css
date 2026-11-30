@@ -228,6 +228,36 @@
   border: 1px solid #E5DAD3;
 }
 
+.empty-reviews-box {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.empty-reviews-box strong {
+  color: #351923;
+  font-size: 15px;
+}
+
+.empty-reviews-box p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.reviews-empty-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(197, 168, 128, 0.18);
+  color: #8A6836;
+  font-size: 21px;
+}
+
 .manager-alert {
   padding: 12px 18px;
   border-radius: 10px;

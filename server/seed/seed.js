@@ -427,7 +427,7 @@ const seedSampleOrdersAndReviews = async (demoUser) => {
           type: 'HOME'
         },
         payment: {
-          status: 'paid',
+          status: 'PAID',
           method: 'razorpay',
           razorpayOrderId: 'order_mock_sample_seed_01',
           razorpayPaymentId: 'pay_mock_sample_seed_01'

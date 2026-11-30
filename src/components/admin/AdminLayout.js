@@ -179,9 +179,9 @@ function AdminLayout({ children, currentUser, onLogout, activeSection = 'dashboa
     {
       groupTitle: 'Financial & Marketing',
       items: [
-        { id: 'returns', label: 'Transactions', icon: AdminIcons.Transactions },
+        { id: 'transactions', label: 'Transactions', icon: AdminIcons.Transactions },
         { id: 'coupons', label: 'Discounts & Coupons', icon: AdminIcons.Coupons },
-        { id: 'categories', label: 'Marketing', icon: AdminIcons.Marketing },
+        { id: 'marketing', label: 'Marketing', icon: AdminIcons.Marketing },
       ]
     },
     {
@@ -217,8 +217,8 @@ function AdminLayout({ children, currentUser, onLogout, activeSection = 'dashboa
     if (activeSection === itemId) return true;
     if (itemId === 'dashboard' && activeSection === 'dashboard') return true;
     if (itemId === 'analytics' && activeSection === 'analytics') return true;
-    if (itemId === 'returns' && (activeSection === 'returns' || activeSection === 'transactions')) return true;
-    if (itemId === 'categories' && (activeSection === 'categories' || activeSection === 'marketing')) return true;
+    if (itemId === 'transactions' && activeSection === 'returns') return true;
+    if (itemId === 'marketing' && activeSection === 'categories') return true;
     if (itemId === 'settings' && (activeSection === 'settings' || activeSection === 'support')) return true;
     return false;
   };

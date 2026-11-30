@@ -1,0 +1,109 @@
+.marketing-page {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+}
+
+.marketing-header {
+  margin-bottom: 22px;
+}
+
+.marketing-header h1 {
+  margin: 0 0 5px;
+  color: #351923;
+  font: 700 28px var(--font-display, 'Playfair Display', serif);
+}
+
+.marketing-header p {
+  margin: 0;
+  color: #756B68;
+  font-size: 13.5px;
+}
+
+.marketing-intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid #E5DAD3;
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+
+.marketing-intro-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(197, 168, 128, 0.16);
+  color: #8A6836;
+  font-size: 23px;
+}
+
+.marketing-intro strong {
+  color: #351923;
+  font-size: 14px;
+}
+
+.marketing-intro p {
+  margin: 4px 0 0;
+  color: #756B68;
+  font-size: 12.5px;
+}
+
+.marketing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.marketing-card {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border: 1px solid #E5DAD3;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(53, 25, 35, 0.04);
+}
+
+.marketing-eyebrow {
+  color: #A52A45;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.marketing-card h2 {
+  margin: 12px 0 7px;
+  color: #351923;
+  font-size: 17px;
+}
+
+.marketing-card p {
+  margin: 0 0 18px;
+  color: #756B68;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.marketing-card button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #A52A45;
+  font: 700 12.5px var(--font-body, 'Manrope', sans-serif);
+  cursor: pointer;
+}
+
+.marketing-card button:hover {
+  color: #351923;
+}

@@ -10,6 +10,8 @@ import ReviewsManager from './admin/ReviewsManager';
 import CouponsManager from './admin/CouponsManager';
 import ReturnsManager from './admin/ReturnsManager';
 import Toast from './Toast';
+import TransactionsManager from './admin/TransactionsManager';
+import MarketingManager from './admin/MarketingManager';
 
 const AdminSettings = lazy(() => import('./admin/AdminSettings'));
 
@@ -38,20 +40,23 @@ function AdminDashboard({ currentUser, onLogout }) {
   const renderContent = () => {
     switch (activeSection) {
       case 'dashboard':
-      case 'analytics':
         return <Dashboard />;
+      case 'analytics':
+        return <Dashboard analyticsMode />;
       case 'products':
         return <ProductsManager />;
       case 'orders':
         return <OrdersManager />;
       case 'returns':
-      case 'transactions':
         return <ReturnsManager />;
+      case 'transactions':
+        return <TransactionsManager />;
       case 'customers':
         return <CustomersManager />;
       case 'categories':
-      case 'marketing':
         return <CategoriesManager />;
+      case 'marketing':
+        return <MarketingManager />;
       case 'inventory':
         return <InventoryManager />;
       case 'reviews':

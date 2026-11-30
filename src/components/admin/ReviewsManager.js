@@ -100,7 +100,11 @@ function ReviewsManager() {
         {loading ? (
           <div className="loading-spinner-box">Loading reviews...</div>
         ) : reviews.length === 0 ? (
-          <div className="empty-reviews-box">No {activeTab.toLowerCase()} reviews found.</div>
+          <div className="empty-reviews-box">
+            <span className="reviews-empty-icon" aria-hidden="true">★</span>
+            <strong>No {activeTab.toLowerCase()} reviews</strong>
+            <p>Customer reviews will appear here when they are submitted.</p>
+          </div>
         ) : (
           <table className="reviews-table">
             <thead>

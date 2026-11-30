@@ -346,11 +346,11 @@ function ProductsManager() {
         </div>
 
         <div className="toolbar-right">
-          <div className="filter-group">
+          <div className="product-filter-group">
             <select
               value={filters.category}
               onChange={(e) => handleFilterChange('category', e.target.value)}
-              className="filter-select"
+              className="product-filter-select"
             >
               <option value="all">All Categories</option>
               <option value="men">Men</option>
@@ -361,7 +361,7 @@ function ProductsManager() {
             <select
               value={filters.status}
               onChange={(e) => handleFilterChange('status', e.target.value)}
-              className="filter-select"
+              className="product-filter-select"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -372,7 +372,7 @@ function ProductsManager() {
             <select
               value={filters.stock}
               onChange={(e) => handleFilterChange('stock', e.target.value)}
-              className="filter-select"
+              className="product-filter-select"
             >
               <option value="all">All Stock</option>
               <option value="in">In Stock</option>
@@ -387,7 +387,7 @@ function ProductsManager() {
                 setSortBy(field);
                 setSortOrder(order);
               }}
-              className="filter-select"
+              className="product-filter-select"
             >
               <option value="name-asc">Name A-Z</option>
               <option value="name-desc">Name Z-A</option>
