@@ -130,7 +130,8 @@ function App() {
       // Check if user is already authenticated
       if (authService.isAuthenticated()) {
         const user = authService.getCurrentUser();
-        const userTypeFromStorage = JSON.parse(localStorage.getItem('auth'))?.userType;
+        const userTypeFromStorage = authService.getAuthData()?.userType ||
+          (user?.role === 'ADMIN' ? 'admin' : 'user');
         
         // Verify token is still valid
         const profileResult = await authService.getProfile();
@@ -675,7 +676,7 @@ function App() {
   }
 
   // Admin user view
-  if (isAuthenticated && userType === 'admin') {
+  if (isAdminRoute && isAuthenticated && userType === 'admin') {
     return <AdminDashboard currentUser={currentUser} onLogout={handleLogout} />;
   }
 

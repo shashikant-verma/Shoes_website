@@ -1,5 +1,6 @@
 import axios from 'axios';
 import API_CONFIG from '../config/api.config';
+import { clearAuthData, getAuthData } from '../utils/authStorage';
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -18,16 +19,9 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 // Request interceptor to add auth token and retry logic
 api.interceptors.request.use(
   async (config) => {
-    const auth = localStorage.getItem('auth');
-    if (auth) {
-      try {
-        const { token } = JSON.parse(auth);
-        if (token && token !== 'null' && token !== 'undefined') {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-      } catch {
-        localStorage.removeItem('auth');
-      }
+    const token = getAuthData()?.token;
+    if (token && token !== 'null' && token !== 'undefined') {
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -65,10 +59,11 @@ api.interceptors.response.use(
     
     // Handle authentication errors (ignore login attempt failures)
     if (error.response?.status === 401 && !originalRequest?.url?.includes('/auth/login')) {
-      const hadAuth = !!localStorage.getItem('auth');
-      localStorage.removeItem('auth');
-      if (hadAuth && window.location.pathname !== '/') {
-        window.location.href = '/';
+      const hadAuth = !!getAuthData();
+      clearAuthData();
+      const loginPath = window.location.pathname === '/admin' ? '/admin' : '/';
+      if (hadAuth && window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
       }
     }
     

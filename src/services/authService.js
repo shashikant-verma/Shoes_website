@@ -1,4 +1,5 @@
 import api from './api';
+import { clearAuthData, getAuthData, setAuthData } from '../utils/authStorage';
 
 const authService = {
   // Register new user
@@ -52,45 +53,25 @@ const authService = {
 
   // Check if user is authenticated
   isAuthenticated: () => {
-    const auth = localStorage.getItem('auth');
-    if (!auth) return false;
-    
-    try {
-      const { token, user } = JSON.parse(auth);
-      return !!(token && user);
-    } catch {
-      return false;
-    }
+    const auth = getAuthData();
+    return !!(auth?.token && auth?.user);
   },
 
   // Get current user from localStorage
   getCurrentUser: () => {
-    const auth = localStorage.getItem('auth');
-    if (!auth) return null;
-    
-    try {
-      const { user } = JSON.parse(auth);
-      return user;
-    } catch {
-      return null;
-    }
+    return getAuthData()?.user || null;
   },
 
   // Get JWT token from localStorage
   getToken: () => {
-    const auth = localStorage.getItem('auth');
-    if (!auth) return null;
-    try {
-      const { token } = JSON.parse(auth);
-      return token || null;
-    } catch {
-      return null;
-    }
+    return getAuthData()?.token || null;
   },
+
+  getAuthData: () => getAuthData(),
 
   // Store auth data in localStorage
   setAuth: (authData) => {
-    localStorage.setItem('auth', JSON.stringify(authData));
+    setAuthData(authData);
   },
 
   // Update profile
@@ -98,11 +79,12 @@ const authService = {
     try {
       const response = await api.put('/auth/profile', profileData);
       // Update user in localStorage
-      const auth = localStorage.getItem('auth');
+      const auth = getAuthData();
       if (auth) {
-        const parsed = JSON.parse(auth);
-        parsed.user = { ...parsed.user, ...response.data.user };
-        localStorage.setItem('auth', JSON.stringify(parsed));
+        setAuthData({
+          ...auth,
+          user: { ...auth.user, ...response.data.user }
+        });
       }
       return {
         success: true,
@@ -134,7 +116,7 @@ const authService = {
 
   // Clear auth data
   clearAuth: () => {
-    localStorage.removeItem('auth');
+    clearAuthData();
   }
 };
 
