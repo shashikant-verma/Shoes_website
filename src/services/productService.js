@@ -60,6 +60,37 @@ const productService = {
     }
   },
 
+  validateBulkProducts: async (file) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await api.post('/products/bulk/validate', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || error.message || 'Failed to validate the product file'
+      };
+    }
+  },
+
+  importBulkProducts: async (rows) => {
+    try {
+      const response = await api.post('/products/bulk/import', { rows }, {
+        timeout: 120000,
+        retryOnNetworkError: false
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || error.message || 'Failed to import products'
+      };
+    }
+  },
+
   // Update product (Admin only)
   updateProduct: async (id, productData) => {
     try {

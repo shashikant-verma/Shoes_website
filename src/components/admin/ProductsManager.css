@@ -512,6 +512,23 @@
   border-color: #351923;
 }
 
+.btn-upload-excel {
+  border: 1px solid #A52A45;
+  background: #A52A45;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(165, 42, 69, 0.2);
+}
+
+.btn-upload-excel:hover {
+  border-color: #351923;
+  background: #351923;
+}
+
+.btn-upload-excel:focus-visible {
+  outline: 3px solid rgba(165, 42, 69, 0.3);
+  outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 1200px) {
   .products-table th:nth-child(2),

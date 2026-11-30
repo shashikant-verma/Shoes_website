@@ -17,6 +17,7 @@
     "start:fresh": "npm run kill:node && npm run server"
   },
   "dependencies": {
+    "@e965/xlsx": "^0.20.3",
     "@react-three/drei": "^9.88.0",
     "@react-three/fiber": "^8.15.0",
     "axios": "^1.20.0",

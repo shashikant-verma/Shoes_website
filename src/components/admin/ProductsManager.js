@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import './ProductsManager.css';
 import ProductFormModal from './ProductFormModal';
+import ProductBulkUploadModal from './ProductBulkUploadModal';
 import ConfirmationModal from './ConfirmationModal';
 import Toast from '../Toast';
 import productService from '../../services/productService';
@@ -62,6 +63,7 @@ function ProductsManager() {
   
   // Form and Modal States
   const [showProductForm, setShowProductForm] = useState(false);
+  const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
@@ -89,21 +91,40 @@ function ProductsManager() {
     setToast(prev => ({ ...prev, show: false }));
   };
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
+  const loadProducts = useCallback(async (showSpinner = true) => {
+    if (showSpinner) setLoading(true);
     try {
-      const result = await productService.getProducts({ limit: 100 });
+      const cacheBust = Date.now();
+      const result = await productService.getProducts({ limit: 100, page: 1, status: 'all', _t: cacheBust });
       if (result.success) {
-        setProducts(result.data.data || []);
+        const allProducts = [...(result.data.data || [])];
+        const totalPages = Number(result.data.totalPages) || 1;
+        for (let firstPage = 2; firstPage <= totalPages; firstPage += 5) {
+          const pages = Array.from(
+            { length: Math.min(5, totalPages - firstPage + 1) },
+            (_, index) => firstPage + index
+          );
+          const pageResults = await Promise.all(pages.map((page) => (
+            productService.getProducts({ limit: 100, page, status: 'all', _t: cacheBust })
+          )));
+          const failedPage = pageResults.find((pageResult) => !pageResult.success);
+          if (failedPage) throw new Error(failedPage.message || 'Failed to load all products');
+          pageResults.forEach((pageResult) => allProducts.push(...(pageResult.data.data || [])));
+        }
+        setProducts(allProducts);
         setError(null);
+        return true;
       } else {
-        setError(result.message);
+        if (showSpinner) setError(result.message);
+        else console.error('Failed to refresh products after bulk import:', result.message);
+        return false;
       }
     } catch (err) {
       console.error('Error loading products:', err);
-      setError('Failed to load products');
+      if (showSpinner) setError(err.message || 'Failed to load products');
+      return false;
     } finally {
-      setLoading(false);
+      if (showSpinner) setLoading(false);
     }
   }, []);
 
@@ -324,6 +345,12 @@ function ProductsManager() {
           <p className="products-count">{filteredProducts.length} of {products.length} products</p>
         </div>
         <div className="header-right">
+          <button className="btn btn-upload-excel" onClick={() => setShowBulkUpload(true)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19 15v4H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4h-2zM11 16h2V7.83l3.59 3.58L18 10l-6-6-6 6 1.41 1.41L11 7.83V16z"/>
+            </svg>
+            Upload Excel
+          </button>
           <button className="btn btn-primary" onClick={handleAddProduct}>
             <ProductIcons.Add />
             Add Product
@@ -516,6 +543,21 @@ function ProductsManager() {
             setSelectedProduct(null);
           }}
           onSave={handleProductSaved}
+        />
+      )}
+
+      {showBulkUpload && (
+        <ProductBulkUploadModal
+          onClose={() => setShowBulkUpload(false)}
+          onImported={async (count) => {
+            const refreshed = await loadProducts(false);
+            showToast(
+              refreshed
+                ? `${count} product${count === 1 ? '' : 's'} imported successfully`
+                : `${count} product${count === 1 ? '' : 's'} imported, but the list could not be refreshed`,
+              refreshed ? 'success' : 'error'
+            );
+          }}
         />
       )}
 

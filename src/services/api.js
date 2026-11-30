@@ -42,7 +42,7 @@ api.interceptors.response.use(
     
     // Handle network errors (backend not responding)
     if (error.code === 'ECONNREFUSED' || error.code === 'ERR_NETWORK' || !error.response) {
-      if (retryCount < MAX_RETRIES && !originalRequest._retry) {
+      if (retryCount < MAX_RETRIES && !originalRequest._retry && originalRequest.retryOnNetworkError !== false) {
         retryCount++;
         originalRequest._retry = true;
         
