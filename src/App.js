@@ -374,6 +374,90 @@ function App() {
     setToast(prev => ({ ...prev, isVisible: false }));
   };
 
+  const handleRefreshCart = async () => {
+    if (isAuthenticated && userType === 'user') {
+      try {
+        const cartService = require('./services/cartService').default;
+        const result = await cartService.getCart();
+        if (!result.success || !result.data?.data) {
+          showToast(result.message || 'Could not refresh your cart', 'warning');
+          return;
+        }
+
+        const refreshedCart = result.data.data.items
+          .filter(item => item.product)
+          .map(item => ({
+            ...item.product,
+            id: item.product._id,
+            quantity: item.quantity,
+            size: item.size,
+            cartItemId: item._id
+          }));
+        setCart(refreshedCart);
+        return;
+      } catch (error) {
+        console.error('Failed to refresh cart from MongoDB:', error);
+        showToast('Could not refresh your cart. Checkout will revalidate stock and price.', 'warning');
+        return;
+      }
+    }
+
+    const refreshedCart = await Promise.all(cart.map(async item => {
+      const productId = item.id || item._id;
+      const result = productId ? await productService.getProduct(productId) : null;
+      if (!result?.success || !result.data?.data) {
+        return { ...item, status: 'inactive', stock: 0 };
+      }
+      return {
+        ...item,
+        ...result.data.data,
+        id: result.data.data._id || result.data.data.id,
+        quantity: item.quantity,
+        size: item.size
+      };
+    }));
+
+    setCart(refreshedCart);
+    localStorage.setItem(
+      'cart-guest',
+      JSON.stringify(refreshedCart)
+    );
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated || userType !== 'user') return undefined;
+
+    const refreshOrders = async () => {
+      try {
+        const orderService = require('./services/orderService').default;
+        const result = await orderService.getOrders();
+        if (result.success && result.data) {
+          const fetchedOrders = result.data.data || result.data;
+          if (Array.isArray(fetchedOrders)) {
+            setOrders(fetchedOrders);
+            if (currentUser?.id) {
+              localStorage.setItem(`orders-${currentUser.id}`, JSON.stringify(fetchedOrders));
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to refresh customer orders:', error);
+      }
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refreshOrders();
+    };
+    const interval = setInterval(refreshWhenVisible, 30000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [isAuthenticated, userType, currentUser?.id]);
+
   const handleAddToCart = async (product) => {
     // FIX 2: Guests are allowed. Only block admin accounts.
     if (userType === 'admin') return;
@@ -869,6 +953,7 @@ function App() {
       {currentPage === 'cart' && (
         <Cart 
           cart={cart}
+          onRefreshCart={handleRefreshCart}
           onUpdateCart={handleUpdateCart}
           onRemoveItem={handleRemoveFromCart}
           currentUser={currentUser}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import authService from '../services/authService';
 import couponService from '../services/couponService';
 import orderService from '../services/orderService';
@@ -26,6 +26,7 @@ const EXPRESS_SHIPPING_FEE = 350;
 
 function Cart({ 
   cart, 
+  onRefreshCart,
   onUpdateCart, 
   onRemoveItem, 
   currentUser, 
@@ -50,6 +51,8 @@ function Cart({
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [loadingAddresses, setLoadingAddresses] = useState(false);
+  const [isRefreshingCart, setIsRefreshingCart] = useState(false);
+  const initialRefreshStarted = useRef(false);
 
   // New Address Form State
   const [newAddressForm, setNewAddressForm] = useState({
@@ -87,6 +90,44 @@ function Cart({
   const total = useMemo(() => {
     return Math.max(0, subtotal - discountAmount) + shippingFee;
   }, [subtotal, discountAmount, shippingFee]);
+  const hasUnavailableItems = cart.some(item =>
+    (item.status && item.status !== 'active') ||
+    (Number.isFinite(Number(item.stock)) && Number(item.stock) < Number(item.quantity))
+  );
+
+  useEffect(() => {
+    const refresh = async () => {
+      if (!onRefreshCart) return;
+      if (!initialRefreshStarted.current) {
+        initialRefreshStarted.current = true;
+        setIsRefreshingCart(true);
+        try {
+          await onRefreshCart();
+        } catch (error) {
+          console.error('Failed to refresh cart products:', error);
+          if (showToast) showToast('Could not refresh cart availability', 'warning');
+        } finally {
+          setIsRefreshingCart(false);
+        }
+      } else {
+        Promise.resolve(onRefreshCart()).catch((error) => {
+          console.error('Failed to refresh cart products:', error);
+          if (showToast) showToast('Could not refresh cart availability', 'warning');
+        });
+      }
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    refresh();
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [onRefreshCart, showToast]);
 
   // Load user saved addresses
   const loadUserAddresses = useCallback(async () => {
@@ -331,6 +372,18 @@ function Cart({
                                initRes.keyId.includes('placeholder');
       const isMockOrder = !initRes.razorpayOrderId || 
                           initRes.razorpayOrderId.startsWith('mock_');
+
+      if (!isPlaceholderKey && !isMockOrder && (!scriptLoaded || !window.Razorpay)) {
+        setIsCheckingOut(false);
+        if (showToast) showToast('Payment service could not be loaded. Please try again.', 'error');
+        return;
+      }
+
+      if ((isPlaceholderKey || isMockOrder) && process.env.NODE_ENV === 'production') {
+        setIsCheckingOut(false);
+        if (showToast) showToast('Payment gateway is unavailable. Please try again later.', 'error');
+        return;
+      }
 
       if (scriptLoaded && window.Razorpay && !isPlaceholderKey && !isMockOrder) {
         const options = {
@@ -693,11 +746,18 @@ function Cart({
               </div>
 
               {/* Checkout Button */}
+              {(hasUnavailableItems || isRefreshingCart) && (
+                <p className="promo-error" role="status">
+                  {isRefreshingCart
+                    ? 'Refreshing product prices and availability...'
+                    : 'One or more items are unavailable or exceed current stock. Remove or update them to continue.'}
+                </p>
+              )}
               <button 
                 type="button"
                 className={`btn-primary btn-checkout ${isCheckingOut ? 'loading' : ''}`}
                 onClick={handleProceedToAddress}
-                disabled={isCheckingOut}
+                disabled={isCheckingOut || isRefreshingCart || hasUnavailableItems}
               >
                 {isCheckingOut ? (
                   <>

@@ -3,6 +3,41 @@ const Coupon = require('../models/Coupon');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 
+const reserveCouponUsage = async ({ code, discountType, discountValue, maxDiscount }) => {
+  const now = new Date();
+  const coupon = await Coupon.findOneAndUpdate({
+    code,
+    isActive: true,
+    startDate: { $lte: now },
+    $and: [
+      { $or: [{ expiryDate: { $exists: false } }, { expiryDate: null }, { expiryDate: { $gte: now } }] },
+      { $or: [{ usageLimit: { $exists: false } }, { usageLimit: null }, { $expr: { $lt: ['$usageCount', '$usageLimit'] } }] }
+    ]
+  }, { $inc: { usageCount: 1 } }, { new: true });
+
+  if (!coupon) return null;
+
+  if (coupon.discountType !== discountType ||
+    coupon.discountValue !== discountValue ||
+    coupon.maxDiscount !== maxDiscount) {
+    await Coupon.findOneAndUpdate(
+      { _id: coupon._id, usageCount: { $gt: 0 } },
+      { $inc: { usageCount: -1 } }
+    );
+    return null;
+  }
+
+  return coupon;
+};
+
+const releaseCouponUsage = async (code) => {
+  if (!code) return;
+  await Coupon.findOneAndUpdate(
+    { code, usageCount: { $gt: 0 } },
+    { $inc: { usageCount: -1 } }
+  );
+};
+
 // Centralized Coupon Validation Engine
 const evaluateCouponDiscount = async ({ code, cartItems, userId }) => {
   if (!code || typeof code !== 'string') {
@@ -65,9 +100,12 @@ const evaluateCouponDiscount = async ({ code, cartItems, userId }) => {
     if (!productId || !mongoose.Types.ObjectId.isValid(productId)) continue;
 
     const dbProduct = await Product.findById(productId);
-    if (!dbProduct) continue;
+    if (!dbProduct || dbProduct.status !== 'active') continue;
 
-    const quantity = Math.max(1, Number(item.quantity) || 1);
+    const quantity = Number(item.quantity);
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      return { valid: false, message: 'Cart item quantities must be positive integers' };
+    }
     const itemTotal = dbProduct.price * quantity;
     totalSubtotal += itemTotal;
 
@@ -376,6 +414,8 @@ const deleteCouponAdmin = async (req, res, next) => {
 
 module.exports = {
   evaluateCouponDiscount,
+  reserveCouponUsage,
+  releaseCouponUsage,
   validateCouponCustomer,
   getAllCouponsAdmin,
   createCouponAdmin,

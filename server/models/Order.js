@@ -5,7 +5,15 @@ const orderItemSchema = new mongoose.Schema({
   name: { type: String, required: true },
   image: String,
   price: { type: Number, required: true, min: 0 },
-  quantity: { type: Number, required: true, min: 1 },
+  quantity: {
+    type: Number,
+    required: true,
+    min: 1,
+    validate: {
+      validator: Number.isInteger,
+      message: 'Quantity must be a whole number'
+    }
+  },
   size: String
 }, { _id: false });
 
@@ -56,6 +64,7 @@ const orderSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 orderSchema.index({ 'payment.razorpayPaymentId': 1 }, { unique: true, sparse: true });
+orderSchema.index({ 'payment.razorpayOrderId': 1 }, { unique: true, sparse: true });
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 

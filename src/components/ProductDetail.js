@@ -88,6 +88,30 @@ function ProductDetail({
     }
   }, [initialProduct, productSlug]);
 
+  useEffect(() => {
+    const refreshProduct = async () => {
+      const id = initialProduct?._id || initialProduct?.id || productSlug;
+      if (!id || document.visibilityState !== 'visible') return;
+
+      const result = await productService.getProduct(id);
+      if (result.success && result.data?.data) {
+        setProduct(result.data.data);
+        setProductError(null);
+      } else if (result.message === 'Product not found') {
+        setProduct(null);
+        setProductError(result.message);
+      }
+    };
+
+    refreshProduct();
+    window.addEventListener('focus', refreshProduct);
+    document.addEventListener('visibilitychange', refreshProduct);
+    return () => {
+      window.removeEventListener('focus', refreshProduct);
+      document.removeEventListener('visibilitychange', refreshProduct);
+    };
+  }, [initialProduct, productSlug]);
+
   // Record recently viewed when product is ready
   useEffect(() => {
     if (product) {

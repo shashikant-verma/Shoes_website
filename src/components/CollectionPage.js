@@ -202,6 +202,18 @@ function CollectionPage({
     loadProducts();
   }, [loadProducts]);
 
+  useEffect(() => {
+    const refreshVisibleProducts = () => {
+      if (document.visibilityState === 'visible') loadProducts();
+    };
+    window.addEventListener('focus', refreshVisibleProducts);
+    document.addEventListener('visibilitychange', refreshVisibleProducts);
+    return () => {
+      window.removeEventListener('focus', refreshVisibleProducts);
+      document.removeEventListener('visibilitychange', refreshVisibleProducts);
+    };
+  }, [loadProducts]);
+
   // Dynamic Subcategories for Tab Bar
   const subcategories = useMemo(() => {
     if (categoryFilter === 'accessories') {

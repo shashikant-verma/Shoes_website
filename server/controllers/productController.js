@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 
+const canViewProduct = (product, user) =>
+  product.status === 'active' || user?.role === 'ADMIN';
+
 // @desc    Get all products with filters & pagination
 // @route   GET /api/products
 // @access  Public
@@ -26,14 +29,26 @@ const getProducts = async (req, res, next) => {
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
 
+    const requestedStatus = status || 'active';
+    if (!['active', 'inactive', 'discontinued', 'all'].includes(requestedStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid product status filter'
+      });
+    }
+
+    if (requestedStatus !== 'active' && req.user?.role !== 'ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only admins can view inactive or discontinued products'
+      });
+    }
+
     // Build query
     const query = {};
 
-    // Filter by status (default to active for public queries, but allow 'all' or explicit status)
-    if (status && status !== 'all') {
-      query.status = status;
-    } else if (!status) {
-      query.status = 'active';
+    if (requestedStatus !== 'all') {
+      query.status = requestedStatus;
     }
 
     // Filter by category
@@ -104,7 +119,7 @@ const getProducts = async (req, res, next) => {
     // Get total count for pagination
     const totalProducts = await Product.countDocuments(query);
 
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=30');
+    res.set('Cache-Control', req.user?.role === 'ADMIN' ? 'private, no-store' : 'no-store');
     res.json({
       success: true,
       count: products.length,
@@ -134,14 +149,14 @@ const getProduct = async (req, res, next) => {
       product = await Product.findOne({ slug: id }).lean();
     }
 
-    if (!product) {
+    if (!product || !canViewProduct(product, req.user)) {
       return res.status(404).json({
         success: false,
         message: 'Product not found'
       });
     }
 
-    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=60');
+    res.set('Cache-Control', req.user?.role === 'ADMIN' ? 'private, no-store' : 'no-store');
     res.json({
       success: true,
       data: product
@@ -180,7 +195,8 @@ const createProduct = async (req, res, next) => {
       });
     }
 
-    if (productData.stock !== undefined && (isNaN(Number(productData.stock)) || Number(productData.stock) < 0)) {
+    if (productData.stock !== undefined &&
+      (!Number.isInteger(Number(productData.stock)) || Number(productData.stock) < 0)) {
       return res.status(400).json({
         success: false,
         message: 'Stock must be a non-negative integer'
@@ -286,7 +302,8 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    if (productData.stock !== undefined && (isNaN(Number(productData.stock)) || Number(productData.stock) < 0)) {
+    if (productData.stock !== undefined &&
+      (!Number.isInteger(Number(productData.stock)) || Number(productData.stock) < 0)) {
       return res.status(400).json({
         success: false,
         message: 'Stock must be a non-negative integer'

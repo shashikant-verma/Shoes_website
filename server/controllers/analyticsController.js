@@ -13,6 +13,13 @@ const buildDateMatchQuery = (dateRange, startDate, endDate, dateField = 'created
   let start = startDate ? new Date(startDate) : null;
   let end = endDate ? new Date(endDate) : null;
 
+  if (startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+    start = new Date(`${startDate}T00:00:00.000Z`);
+  }
+  if (endDate && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+    end = new Date(`${endDate}T23:59:59.999Z`);
+  }
+
   if (dateRange && dateRange !== 'all' && dateRange !== 'custom') {
     const now = new Date();
     if (dateRange === 'today') {
@@ -51,6 +58,11 @@ const VALID_ORDER_MATCH = {
   'payment.status': { $nin: ['FAILED', 'CANCELLED'] }
 };
 
+const PAID_ORDER_MATCH = {
+  ...VALID_ORDER_MATCH,
+  'payment.status': 'PAID'
+};
+
 // @desc    Get Analytics Overview
 // @route   GET /api/admin/analytics/overview
 // @access  Private/Admin
@@ -66,11 +78,26 @@ const getOverview = async (req, res, next) => {
       {
         $group: {
           _id: null,
-          totalRevenue: { $sum: { $add: [{ $subtract: ["$subtotal", "$discount"] }, "$shipping"] } },
+          totalRevenue: {
+            $sum: {
+              $cond: [
+                { $eq: ['$payment.status', 'PAID'] },
+                { $add: [{ $subtract: ['$subtotal', '$discount'] }, '$shipping'] },
+                0
+              ]
+            }
+          },
+          paidOrderCount: { $sum: { $cond: [{ $eq: ['$payment.status', 'PAID'] }, 1, 0] } },
           totalOrders: { $sum: 1 },
-          totalDiscounts: { $sum: "$discount" },
-          totalSubtotal: { $sum: "$subtotal" },
-          totalShipping: { $sum: "$shipping" }
+          totalDiscounts: {
+            $sum: { $cond: [{ $eq: ['$payment.status', 'PAID'] }, '$discount', 0] }
+          },
+          totalSubtotal: {
+            $sum: { $cond: [{ $eq: ['$payment.status', 'PAID'] }, '$subtotal', 0] }
+          },
+          totalShipping: {
+            $sum: { $cond: [{ $eq: ['$payment.status', 'PAID'] }, '$shipping', 0] }
+          }
         }
       }
     ]);
@@ -80,7 +107,8 @@ const getOverview = async (req, res, next) => {
       totalOrders: 0,
       totalDiscounts: 0,
       totalSubtotal: 0,
-      totalShipping: 0
+      totalShipping: 0,
+      paidOrderCount: 0
     };
 
     // Delivered & Cancelled order counts
@@ -114,7 +142,9 @@ const getOverview = async (req, res, next) => {
     ]);
 
     const refundData = refundStats[0] || { totalRefunds: 0, totalRefundCount: 0 };
-    const avgOrderValue = stats.totalOrders > 0 ? Math.round((stats.totalRevenue / stats.totalOrders) * 100) / 100 : 0;
+    const avgOrderValue = stats.paidOrderCount > 0
+      ? Math.round((stats.totalRevenue / stats.paidOrderCount) * 100) / 100
+      : 0;
     const netRevenue = Math.max(0, Math.round((stats.totalRevenue - refundData.totalRefunds) * 100) / 100);
 
     res.json({
@@ -147,8 +177,8 @@ const getOverview = async (req, res, next) => {
 const getSalesTrend = async (req, res, next) => {
   try {
     const { period = 'daily', startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
-    const orderMatch = { ...VALID_ORDER_MATCH, ...dateMatch };
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
+    const orderMatch = { ...PAID_ORDER_MATCH, ...dateMatch };
 
     let dateFormat = '%Y-%m-%d';
     if (period === 'monthly') {
@@ -194,8 +224,8 @@ const getSalesTrend = async (req, res, next) => {
 const getTopProducts = async (req, res, next) => {
   try {
     const { limit = 10, startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
-    const orderMatch = { ...VALID_ORDER_MATCH, ...dateMatch };
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
+    const orderMatch = { ...PAID_ORDER_MATCH, ...dateMatch };
 
     const topProducts = await Order.aggregate([
       { $match: orderMatch },
@@ -249,8 +279,8 @@ const getTopProducts = async (req, res, next) => {
 const getCategoryPerformance = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
-    const orderMatch = { ...VALID_ORDER_MATCH, ...dateMatch };
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
+    const orderMatch = { ...PAID_ORDER_MATCH, ...dateMatch };
 
     const categoryStats = await Order.aggregate([
       { $match: orderMatch },
@@ -308,13 +338,13 @@ const getCategoryPerformance = async (req, res, next) => {
 const getCustomerStats = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
 
     const totalCustomers = await User.countDocuments({ role: 'USER' });
     const newCustomers = await User.countDocuments({ role: 'USER', ...dateMatch });
 
     const customerOrderAgg = await Order.aggregate([
-      { $match: VALID_ORDER_MATCH },
+      { $match: PAID_ORDER_MATCH },
       {
         $group: {
           _id: "$user",
@@ -348,9 +378,9 @@ const getCustomerStats = async (req, res, next) => {
 const getCouponStats = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
     const orderMatch = {
-      ...VALID_ORDER_MATCH,
+      ...PAID_ORDER_MATCH,
       promoCode: { $exists: true, $ne: null, $ne: '' },
       ...dateMatch
     };
@@ -413,7 +443,7 @@ const getCouponStats = async (req, res, next) => {
 const getReturnsStats = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
-    const dateMatch = buildDateMatchQuery(startDate, endDate);
+    const dateMatch = buildDateMatchQuery(undefined, startDate, endDate);
 
     const returnsAgg = await ReturnRequest.aggregate([
       { $match: dateMatch },
@@ -529,7 +559,7 @@ const exportReport = async (req, res, next) => {
 
     if (type === 'products') {
       const topProducts = await Order.aggregate([
-        { $match: { ...VALID_ORDER_MATCH, ...dateMatch } },
+        { $match: { ...PAID_ORDER_MATCH, ...dateMatch } },
         { $unwind: "$items" },
         {
           $group: {
@@ -570,7 +600,7 @@ const exportReport = async (req, res, next) => {
     }
 
     // Default: Sales Trend Report
-    const orderMatch = { ...VALID_ORDER_MATCH, ...dateMatch };
+    const orderMatch = { ...PAID_ORDER_MATCH, ...dateMatch };
     const salesAgg = await Order.aggregate([
       { $match: orderMatch },
       {
@@ -597,6 +627,7 @@ const exportReport = async (req, res, next) => {
 };
 
 module.exports = {
+  buildDateMatchQuery,
   getOverview,
   getSalesTrend,
   getTopProducts,

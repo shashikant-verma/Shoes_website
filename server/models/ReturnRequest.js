@@ -3,7 +3,15 @@ const mongoose = require('mongoose');
 const returnItemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
   name: { type: String, required: true },
-  quantity: { type: Number, required: true, min: 1 },
+  quantity: {
+    type: Number,
+    required: true,
+    min: 1,
+    validate: {
+      validator: Number.isInteger,
+      message: 'Quantity must be a whole number'
+    }
+  },
   price: { type: Number, required: true, min: 0 },
   reason: {
     type: String,
@@ -38,7 +46,8 @@ const returnRequestSchema = new mongoose.Schema({
     },
     razorpayRefundId: String,
     initiatedAt: Date,
-    completedAt: Date
+    completedAt: Date,
+    webhookEventId: String
   },
   adminNote: { type: String, default: '' },
   statusHistory: [{

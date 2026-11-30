@@ -107,9 +107,11 @@ function Dashboard({ analyticsMode = false }) {
     return params;
   }, [dateFilter, startDate, endDate]);
 
-  const loadDashboardAnalytics = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const loadDashboardAnalytics = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
 
     try {
       const params = getDateRangeParams();
@@ -169,12 +171,24 @@ function Dashboard({ analyticsMode = false }) {
       console.error('Error loading analytics:', err);
       setError('Failed to load authoritative backend analytics');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [getDateRangeParams, trendPeriod]);
 
   useEffect(() => {
     loadDashboardAnalytics();
+  }, [loadDashboardAnalytics]);
+
+  useEffect(() => {
+    const refreshVisibleAnalytics = () => {
+      if (document.visibilityState === 'visible') loadDashboardAnalytics(true);
+    };
+    window.addEventListener('focus', refreshVisibleAnalytics);
+    document.addEventListener('visibilitychange', refreshVisibleAnalytics);
+    return () => {
+      window.removeEventListener('focus', refreshVisibleAnalytics);
+      document.removeEventListener('visibilitychange', refreshVisibleAnalytics);
+    };
   }, [loadDashboardAnalytics]);
 
   const showToast = (msg, type) => {

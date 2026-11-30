@@ -7,9 +7,9 @@ const notificationService = require('../services/notificationService');
 
 // Allowed Return Status Transitions (Admin flexible transitions)
 const ALLOWED_RETURN_TRANSITIONS = {
-  REQUESTED: ['APPROVED', 'REJECTED', 'RECEIVED', 'REFUND_PENDING', 'REFUNDED', 'CANCELLED'],
-  APPROVED: ['RECEIVED', 'REFUND_PENDING', 'REFUNDED', 'REJECTED', 'CANCELLED'],
-  RECEIVED: ['REFUND_PENDING', 'REFUNDED', 'APPROVED', 'REJECTED'],
+  REQUESTED: ['APPROVED', 'REJECTED', 'RECEIVED', 'REFUND_PENDING', 'CANCELLED'],
+  APPROVED: ['RECEIVED', 'REFUND_PENDING', 'REJECTED', 'CANCELLED'],
+  RECEIVED: ['REFUND_PENDING', 'APPROVED', 'REJECTED'],
   REFUND_PENDING: ['REFUNDED', 'RECEIVED', 'APPROVED'],
   REJECTED: ['REQUESTED', 'APPROVED', 'RECEIVED'],
   REFUNDED: ['RECEIVED', 'REFUND_PENDING'],
@@ -30,7 +30,6 @@ const createReturnRequest = async (req, res, next) => {
         message: 'Valid order ID is required'
       });
     }
-
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,
@@ -88,10 +87,18 @@ const createReturnRequest = async (req, res, next) => {
     });
 
     const processedItems = [];
+    const requestedQuantities = new Map();
     let totalRefundAmount = 0;
 
     // 5. Item Validation & Deterministic Refund Calculation
     for (const itemReq of items) {
+      if (!itemReq || typeof itemReq !== 'object') {
+        return res.status(400).json({
+          success: false,
+          message: 'Each return item must be an object'
+        });
+      }
+
       const productId = itemReq.productId || itemReq.product || itemReq._id;
       if (!productId) {
         return res.status(400).json({
@@ -109,8 +116,8 @@ const createReturnRequest = async (req, res, next) => {
         });
       }
 
-      const reqQty = Math.floor(Number(itemReq.quantity));
-      if (isNaN(reqQty) || reqQty <= 0) {
+      const reqQty = Number(itemReq.quantity);
+      if (!Number.isSafeInteger(reqQty) || reqQty <= 0) {
         return res.status(400).json({
           success: false,
           message: `Invalid return quantity for ${orderItem.name}`
@@ -127,7 +134,8 @@ const createReturnRequest = async (req, res, next) => {
         }
       }
 
-      const returnableQty = orderItem.quantity - previouslyReturnedQty;
+      const alreadyRequestedQty = requestedQuantities.get(productId.toString()) || 0;
+      const returnableQty = orderItem.quantity - previouslyReturnedQty - alreadyRequestedQty;
       if (reqQty > returnableQty) {
         return res.status(400).json({
           success: false,
@@ -153,6 +161,7 @@ const createReturnRequest = async (req, res, next) => {
       const itemNetRefund = Math.max(0, itemSubtotal - itemDiscount);
 
       totalRefundAmount += itemNetRefund;
+      requestedQuantities.set(productId.toString(), alreadyRequestedQty + reqQty);
 
       processedItems.push({
         product: orderItem.product,
@@ -403,6 +412,12 @@ const updateReturnStatus = async (req, res, next) => {
         message: `Invalid return status: ${status}`
       });
     }
+    if (targetStatus === 'REFUNDED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Use the refund action to mark a return as refunded'
+      });
+    }
 
     // Check transition rules
     if (returnRequest.status !== targetStatus) {
@@ -414,8 +429,7 @@ const updateReturnStatus = async (req, res, next) => {
         });
       }
 
-      // Mandatory Correction: Idempotent Stock Restoration on RECEIVED or REFUNDED
-      if (['RECEIVED', 'REFUNDED'].includes(targetStatus)) {
+      if (targetStatus === 'RECEIVED') {
         const hasAlreadyRestored = returnRequest.statusHistory.some(h => ['RECEIVED', 'REFUNDED'].includes(h.status));
         if (!hasAlreadyRestored) {
           for (const item of returnRequest.items) {
@@ -511,7 +525,7 @@ const updateReturnStatus = async (req, res, next) => {
 // @access  Private/Admin
 const processRefund = async (req, res, next) => {
   try {
-    const returnRequest = await ReturnRequest.findById(req.params.id);
+    let returnRequest = await ReturnRequest.findById(req.params.id);
 
     if (!returnRequest) {
       return res.status(404).json({
@@ -520,8 +534,7 @@ const processRefund = async (req, res, next) => {
       });
     }
 
-    // Mandatory Correction: Razorpay Idempotency Protection
-    if (returnRequest.refund.status === 'COMPLETED' || returnRequest.refund.razorpayRefundId) {
+    if (returnRequest.refund.status === 'COMPLETED') {
       const populatedReturn = await ReturnRequest.findById(returnRequest._id)
         .populate('user', 'name email')
         .populate('order')
@@ -529,8 +542,14 @@ const processRefund = async (req, res, next) => {
 
       return res.json({
         success: true,
-        message: 'Refund already processed (Idempotent call)',
+        message: 'Refund already completed',
         data: populatedReturn
+      });
+    }
+    if (returnRequest.refund.status === 'INITIATED' || returnRequest.refund.razorpayRefundId) {
+      return res.status(409).json({
+        success: false,
+        message: 'A refund request is already in progress or requires manual review'
       });
     }
 
@@ -544,10 +563,56 @@ const processRefund = async (req, res, next) => {
 
     // Fetch Order to get Razorpay Payment ID
     const order = await Order.findById(returnRequest.order);
-    const razorpayPaymentId = order?.payment?.razorpayPaymentId || `pay_mock_${Date.now()}`;
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Associated order not found'
+      });
+    }
+    if (!order.payment?.razorpayPaymentId || order.payment.status !== 'PAID') {
+      return res.status(400).json({
+        success: false,
+        message: 'This order does not have a captured Razorpay payment to refund'
+      });
+    }
+    const razorpayPaymentId = order.payment.razorpayPaymentId;
 
     const adminId = req.user._id || req.user.id;
-    const refundPaise = Math.round(returnRequest.refund.amount * 100);
+    const refundAmount = Number(returnRequest.refund.amount);
+    const capturedAmountPaise = Math.round(Number(order.payment.amount) * 100);
+    const refundPaise = Math.round(refundAmount * 100);
+    if (!Number.isFinite(refundAmount) || refundAmount <= 0 ||
+      !Number.isSafeInteger(refundPaise) ||
+      !Number.isSafeInteger(capturedAmountPaise) ||
+      refundPaise > capturedAmountPaise) {
+      return res.status(400).json({
+        success: false,
+        message: 'The refund amount is invalid or exceeds the captured payment'
+      });
+    }
+
+    const claimedReturn = await ReturnRequest.findOneAndUpdate(
+      {
+        _id: returnRequest._id,
+        status: returnRequest.status,
+        'refund.status': { $in: ['PENDING', 'FAILED'] },
+        'refund.razorpayRefundId': { $exists: false }
+      },
+      {
+        $set: {
+          'refund.status': 'INITIATED',
+          'refund.initiatedAt': new Date()
+        }
+      },
+      { new: true }
+    );
+    if (!claimedReturn) {
+      return res.status(409).json({
+        success: false,
+        message: 'This refund is already being processed. Refresh the return request.'
+      });
+    }
+    returnRequest = claimedReturn;
 
     let rzpRefund;
     try {
@@ -560,11 +625,10 @@ const processRefund = async (req, res, next) => {
         }
       });
     } catch (rzpErr) {
-      // Mandatory Correction: Razorpay Failure Protection
       returnRequest.refund.status = 'FAILED';
       returnRequest.statusHistory.push({
         status: returnRequest.status,
-        note: `Razorpay refund attempt failed: ${rzpErr.message}`,
+        note: 'Razorpay refund request failed',
         changedBy: adminId,
         changedAt: new Date()
       });
@@ -575,7 +639,7 @@ const processRefund = async (req, res, next) => {
           recipient: returnRequest.user,
           type: 'REFUND_FAILED',
           title: 'Refund Processing Failed',
-          message: `Refund execution failed: ${rzpErr.message}`,
+          message: 'The refund request could not be completed. Please contact support.',
           relatedResourceType: 'RETURN',
           relatedResourceId: String(returnRequest._id),
           referenceId: `REFUND_FAILED_${returnRequest._id}_${Date.now()}`
@@ -589,16 +653,24 @@ const processRefund = async (req, res, next) => {
           relatedResourceId: String(returnRequest._id),
           referenceId: `ADMIN_REFUND_FAILED_${returnRequest._id}_${Date.now()}`
         });
-      } catch (e) {}
+      } catch (notificationError) {
+        console.warn('Refund failure notification notice:', notificationError.message);
+      }
 
       return res.status(400).json({
         success: false,
-        message: `Razorpay refund execution failed: ${rzpErr.message}`
+        message: 'Razorpay refund request failed. Please contact support.'
       });
     }
 
     if (!rzpRefund || !rzpRefund.id) {
       returnRequest.refund.status = 'FAILED';
+      returnRequest.statusHistory.push({
+        status: returnRequest.status,
+        note: 'Razorpay did not return a refund ID',
+        changedBy: adminId,
+        changedAt: new Date()
+      });
       await returnRequest.save();
 
       return res.status(400).json({
@@ -607,43 +679,72 @@ const processRefund = async (req, res, next) => {
       });
     }
 
-    // Refund Succeeded -> Update Return document
-    returnRequest.refund.status = 'COMPLETED';
-    returnRequest.refund.razorpayRefundId = rzpRefund.id;
-    returnRequest.refund.completedAt = new Date();
-    returnRequest.status = 'REFUNDED';
-
-    returnRequest.statusHistory.push({
-      status: 'REFUNDED',
-      note: `Refund of ₹${returnRequest.refund.amount} processed successfully via Razorpay (${rzpRefund.id})`,
-      changedBy: adminId,
-      changedAt: new Date()
-    });
-
-    const updatedReturn = await returnRequest.save();
-    const populatedReturn = await ReturnRequest.findById(updatedReturn._id)
+    const refundProcessed = rzpRefund.status === 'processed';
+    const refundFailed = rzpRefund.status === 'failed';
+    const nextReturnStatus = refundProcessed ? 'REFUNDED' : 'REFUND_PENDING';
+    const nextRefundStatus = refundProcessed ? 'COMPLETED' : (refundFailed ? 'FAILED' : 'INITIATED');
+    const updatedReturn = await ReturnRequest.findOneAndUpdate(
+      { _id: returnRequest._id, 'refund.status': 'INITIATED' },
+      {
+        $set: {
+          'refund.status': nextRefundStatus,
+          'refund.razorpayRefundId': rzpRefund.id,
+          ...(refundProcessed ? { 'refund.completedAt': new Date() } : {}),
+          status: nextReturnStatus
+        },
+        $push: {
+          statusHistory: {
+            status: nextReturnStatus,
+            note: refundProcessed
+              ? `Refund of ₹${returnRequest.refund.amount} was processed by Razorpay`
+              : refundFailed
+                ? 'Razorpay reported that the refund failed'
+                : 'Razorpay accepted the refund request; processing is pending',
+            changedBy: adminId,
+            changedAt: new Date()
+          }
+        }
+      },
+      { new: true }
+    );
+    const refundReturn = updatedReturn || await ReturnRequest.findById(returnRequest._id);
+    if (!refundReturn) {
+      return res.status(500).json({
+        success: false,
+        message: 'Refund status could not be confirmed. Contact support.'
+      });
+    }
+    const populatedReturn = await ReturnRequest.findById(refundReturn._id)
       .populate('user', 'name email')
       .populate('order')
       .populate('statusHistory.changedBy', 'name email');
 
-    try {
-      await notificationService.createCustomerNotification({
-        recipient: returnRequest.user._id || returnRequest.user,
-        type: 'REFUND_COMPLETED',
-        title: 'Refund Completed',
-        message: `Your refund of ₹${returnRequest.refund.amount} was completed successfully.`,
-        relatedResourceType: 'RETURN',
-        relatedResourceId: String(returnRequest._id),
-        metadata: { razorpayRefundId: rzpRefund.id, amount: returnRequest.refund.amount },
-        referenceId: `REFUND_COMPLETED_${returnRequest._id}`
-      });
-    } catch (notifErr) {
-      console.warn('Refund completed notification notice:', notifErr.message);
+    if (updatedReturn && refundProcessed) {
+      try {
+        await notificationService.createCustomerNotification({
+          recipient: refundReturn.user._id || refundReturn.user,
+          type: 'REFUND_COMPLETED',
+          title: 'Refund Completed',
+          message: `Your refund of ₹${refundReturn.refund.amount} was completed successfully.`,
+          relatedResourceType: 'RETURN',
+          relatedResourceId: String(refundReturn._id),
+          metadata: { razorpayRefundId: rzpRefund.id, amount: refundReturn.refund.amount },
+          referenceId: `REFUND_COMPLETED_${refundReturn._id}`
+        });
+      } catch (notifErr) {
+        console.warn('Refund completed notification notice:', notifErr.message);
+      }
     }
 
-    res.json({
-      success: true,
-      message: 'Razorpay refund processed and status set to REFUNDED successfully',
+    const refundIsComplete = refundReturn.refund.status === 'COMPLETED';
+    const refundIsFailed = refundReturn.refund.status === 'FAILED';
+    res.status(refundIsComplete ? 200 : (refundIsFailed ? 502 : 202)).json({
+      success: !refundIsFailed,
+      message: refundIsComplete
+        ? 'Razorpay refund completed successfully'
+        : refundIsFailed
+          ? 'Razorpay reported that the refund failed'
+          : 'Razorpay accepted the refund request; processing is pending',
       data: populatedReturn
     });
   } catch (error) {

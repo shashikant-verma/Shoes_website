@@ -86,6 +86,18 @@ function InventoryManager() {
     loadInventory();
   }, [loadInventory]);
 
+  useEffect(() => {
+    const refreshVisibleInventory = () => {
+      if (document.visibilityState === 'visible') loadInventory();
+    };
+    window.addEventListener('focus', refreshVisibleInventory);
+    document.addEventListener('visibilitychange', refreshVisibleInventory);
+    return () => {
+      window.removeEventListener('focus', refreshVisibleInventory);
+      document.removeEventListener('visibilitychange', refreshVisibleInventory);
+    };
+  }, [loadInventory]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setCurrentPage(1);

@@ -6,37 +6,33 @@ const Order = require('../models/Order');
 
 // Helper function to recalculate dynamic aggregate rating for a product
 const updateProductRating = async (productId) => {
-  try {
-    const stats = await Review.aggregate([
-      {
-        $match: {
-          product: new mongoose.Types.ObjectId(productId),
-          status: 'APPROVED'
-        }
-      },
-      {
-        $group: {
-          _id: '$product',
-          averageRating: { $avg: '$rating' },
-          reviewCount: { $sum: 1 }
-        }
+  const stats = await Review.aggregate([
+    {
+      $match: {
+        product: new mongoose.Types.ObjectId(productId),
+        status: 'APPROVED'
       }
-    ]);
-
-    if (stats.length > 0) {
-      const avg = Math.round(stats[0].averageRating * 10) / 10;
-      await Product.findByIdAndUpdate(productId, {
-        rating: avg,
-        reviewCount: stats[0].reviewCount
-      });
-    } else {
-      await Product.findByIdAndUpdate(productId, {
-        rating: 0,
-        reviewCount: 0
-      });
+    },
+    {
+      $group: {
+        _id: '$product',
+        averageRating: { $avg: '$rating' },
+        reviewCount: { $sum: 1 }
+      }
     }
-  } catch (error) {
-    console.error('Error updating product rating aggregate:', error);
+  ]);
+
+  if (stats.length > 0) {
+    const avg = Math.round(stats[0].averageRating * 10) / 10;
+    await Product.findByIdAndUpdate(productId, {
+      rating: avg,
+      reviewCount: stats[0].reviewCount
+    });
+  } else {
+    await Product.findByIdAndUpdate(productId, {
+      rating: 0,
+      reviewCount: 0
+    });
   }
 };
 

@@ -19,7 +19,7 @@ function CustomerSupportModal({ topic = 'faq', onClose }) {
               </div>
               <div className="faq-item">
                 <h4>Q: What are your payment options?</h4>
-                <p>A: We accept all major Credit/Debit Cards, NetBanking, UPI via Razorpay, as well as Cash on Delivery (COD).</p>
+                <p>A: We accept major Credit/Debit Cards, NetBanking, and UPI through Razorpay.</p>
               </div>
               <div className="faq-item">
                 <h4>Q: How long does delivery take?</h4>

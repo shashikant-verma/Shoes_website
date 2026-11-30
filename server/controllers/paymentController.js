@@ -3,22 +3,27 @@ const crypto = require('crypto');
 const razorpayService = require('../services/razorpayService');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
-const Coupon = require('../models/Coupon');
 const Cart = require('../models/Cart');
+const ReturnRequest = require('../models/ReturnRequest');
 const PaymentTransaction = require('../models/PaymentTransaction');
-const { evaluateCouponDiscount } = require('./couponController');
+const {
+  evaluateCouponDiscount,
+  reserveCouponUsage,
+  releaseCouponUsage
+} = require('./couponController');
 const notificationService = require('../services/notificationService');
 const shippingService = require('../services/shippingService');
 const emailService = require('../services/emailService');
+const { parseOrderQuantity, reserveOrderStock, restoreOrderStock } = require('../services/orderInventory');
 
 // @desc    Create Razorpay Order (Backend calculates exact amount)
 // @route   POST /api/payment/create-order
 // @access  Private
 const createPaymentOrder = async (req, res, next) => {
   try {
-    const { items, promoCode, shippingAddress = {}, shippingMethod = 'standard' } = req.body;
+    const { items, promoCode, shippingAddress = {}, shippingMethod = 'standard', notes } = req.body;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,
         message: 'Order must contain at least one item'
@@ -30,6 +35,13 @@ const createPaymentOrder = async (req, res, next) => {
     const validatedItems = [];
 
     for (const item of items) {
+      if (!item || typeof item !== 'object') {
+        return res.status(400).json({
+          success: false,
+          message: 'Each order item must be an object'
+        });
+      }
+
       const productId = item.product || item._id || item.id;
       if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
         return res.status(400).json({
@@ -46,7 +58,21 @@ const createPaymentOrder = async (req, res, next) => {
         });
       }
 
-      const quantity = Math.max(1, Number(item.quantity) || 1);
+      if (product.status !== 'active') {
+        return res.status(400).json({
+          success: false,
+          message: `${product.name} is not available for purchase`
+        });
+      }
+
+      const quantity = parseOrderQuantity(item.quantity);
+      if (!quantity) {
+        return res.status(400).json({
+          success: false,
+          message: 'Each order item must have a positive integer quantity'
+        });
+      }
+
       if (product.stock < quantity) {
         return res.status(400).json({
           success: false,
@@ -70,6 +96,8 @@ const createPaymentOrder = async (req, res, next) => {
     // 2. Evaluate Coupon if provided
     let discountAmount = 0;
     let validCouponCode = undefined;
+    let couponSnapshot = undefined;
+    let couponMaxDiscount;
 
     if (promoCode && typeof promoCode === 'string' && promoCode.trim().length > 0) {
       const couponResult = await evaluateCouponDiscount({
@@ -87,6 +115,13 @@ const createPaymentOrder = async (req, res, next) => {
 
       discountAmount = couponResult.discountAmount;
       validCouponCode = couponResult.code;
+      couponMaxDiscount = couponResult.maxDiscount;
+      couponSnapshot = {
+        code: couponResult.code,
+        discountType: couponResult.discountType,
+        discountValue: couponResult.discountValue,
+        discountAmount: couponResult.discountAmount
+      };
     }
 
     // 3. Shipping calculation via central shipping service
@@ -155,24 +190,38 @@ const createPaymentOrder = async (req, res, next) => {
       }
     }
 
-    // 6. Audit in PaymentTransaction
-    try {
-      await PaymentTransaction.create({
-        user: req.user._id,
-        razorpayOrderId: rzpOrder.id,
-        amount: finalTotal,
-        currency: 'INR',
-        status: 'INITIATED',
-        metadata: {
-          itemsCount: validatedItems.length,
-          discountAmount,
-          shippingCharge: shipping,
-          promoCode: validCouponCode
-        }
-      });
-    } catch (txnErr) {
-      console.warn('PaymentTransaction init audit log notice:', txnErr.message);
-    }
+    // Keep the server-calculated checkout snapshot bound to the gateway order.
+    await PaymentTransaction.create({
+      user: req.user._id,
+      razorpayOrderId: rzpOrder.id,
+      amount: finalTotal,
+      currency: 'INR',
+      status: 'INITIATED',
+      metadata: {
+        items: validatedItems.map((item) => ({
+          product: item.product.toString(),
+          name: item.name,
+          image: item.image,
+          price: item.price,
+          quantity: item.quantity,
+          size: item.size
+        })),
+        subtotal,
+        discount: discountAmount,
+        shipping,
+        totalInPaise,
+        promoCode: validCouponCode,
+        coupon: couponSnapshot,
+        couponMaxDiscount,
+        shippingAddress,
+        shippingMethod: shippingCalc.method,
+        shippingMethodName: shippingCalc.methodName,
+        shippingZone: shippingCalc.zone,
+        estimatedDeliveryRange: shippingCalc.deliveryRange,
+        estimatedDeliveryDate: shippingCalc.estimatedDeliveryDate,
+        notes
+      }
+    });
 
     res.json({
       success: true,
@@ -201,12 +250,7 @@ const verifyPayment = async (req, res, next) => {
     const {
       razorpay_order_id,
       razorpay_payment_id,
-      razorpay_signature,
-      items,
-      promoCode,
-      shippingAddress,
-      shippingMethod = 'standard',
-      notes
+      razorpay_signature
     } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -224,18 +268,6 @@ const verifyPayment = async (req, res, next) => {
     });
 
     if (!isSignatureValid) {
-      // Record failure audit
-      try {
-        await PaymentTransaction.create({
-          user: req.user._id,
-          razorpayOrderId: razorpay_order_id,
-          razorpayPaymentId: razorpay_payment_id,
-          amount: 0,
-          status: 'FAILED',
-          failureReason: 'Invalid payment signature mismatch'
-        });
-      } catch (_) {}
-
       return res.status(400).json({
         success: false,
         message: 'Invalid payment signature. Verification failed.'
@@ -253,6 +285,13 @@ const verifyPayment = async (req, res, next) => {
       .populate('items.product', 'name category');
 
     if (existingOrder) {
+      const orderUserId = existingOrder.user?._id || existingOrder.user;
+      if (String(orderUserId) !== String(req.user._id || req.user.id)) {
+        return res.status(403).json({
+          success: false,
+          message: 'This payment is already associated with another customer'
+        });
+      }
       return res.json({
         success: true,
         message: 'Payment verified (already processed)',
@@ -260,182 +299,191 @@ const verifyPayment = async (req, res, next) => {
       });
     }
 
-    // Optional Check 3: Razorpay API Fetch check
-    const paymentDetails = await razorpayService.fetchPayment(razorpay_payment_id);
-    if (paymentDetails) {
-      if (paymentDetails.order_id && paymentDetails.order_id !== razorpay_order_id) {
-        return res.status(400).json({
-          success: false,
-          message: 'Payment order ID mismatch'
-        });
-      }
-      if (paymentDetails.currency && paymentDetails.currency !== 'INR') {
-        return res.status(400).json({
-          success: false,
-          message: 'Payment currency mismatch'
-        });
-      }
-    }
+    const userId = req.user._id || req.user.id;
+    const paymentIntent = await PaymentTransaction.findOne({
+      razorpayOrderId: razorpay_order_id,
+      user: userId
+    });
 
-    // 4. Server-Side Price Recalculation & Stock Validation
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!paymentIntent || !['INITIATED', 'CAPTURED'].includes(paymentIntent.status)) {
       return res.status(400).json({
         success: false,
-        message: 'Order items are required'
+        message: 'Payment intent was not found or is no longer valid'
       });
     }
 
-    let subtotal = 0;
-    const validatedItems = [];
-
-    // Pre-check stock for all products
-    for (const item of items) {
-      const productId = item.product || item._id || item.id;
-      const product = await Product.findById(productId);
-      if (!product) {
-        return res.status(400).json({
-          success: false,
-          message: `Product not found: ${productId}`
-        });
-      }
-
-      const quantity = Math.max(1, Number(item.quantity) || 1);
-      if (product.stock < quantity) {
-        return res.status(400).json({
-          success: false,
-          message: `Stock no longer available for ${product.name}`
-        });
-      }
-
-      const itemTotal = product.price * quantity;
-      subtotal += itemTotal;
-
-      validatedItems.push({
-        product: product._id,
-        name: product.name,
-        image: product.image,
-        price: product.price,
-        quantity,
-        size: item.size
+    const paymentDetails = await razorpayService.fetchPayment(razorpay_payment_id);
+    if (!paymentDetails) {
+      return res.status(502).json({
+        success: false,
+        message: 'Could not verify the payment with the payment provider'
       });
     }
 
-    // 5. Evaluate Coupon if provided
-    let discountAmount = 0;
-    let validCouponCode = undefined;
-    let couponSnapshot = undefined;
-
-    if (promoCode && typeof promoCode === 'string' && promoCode.trim().length > 0) {
-      const couponResult = await evaluateCouponDiscount({
-        code: promoCode,
-        cartItems: items,
-        userId: req.user._id
+    if (paymentDetails.order_id !== razorpay_order_id) {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment order ID mismatch'
       });
-
-      if (couponResult.valid) {
-        discountAmount = couponResult.discountAmount;
-        validCouponCode = couponResult.code;
-        couponSnapshot = {
-          code: couponResult.code,
-          discountType: couponResult.discountType,
-          discountValue: couponResult.discountValue,
-          discountAmount: couponResult.discountAmount
-        };
-      }
+    }
+    if (paymentDetails.currency !== 'INR') {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment currency mismatch'
+      });
+    }
+    if (paymentDetails.status !== 'captured') {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment has not been captured'
+      });
     }
 
-    const shippingCalc = shippingService.calculateShipping({
-      subtotal,
-      method: shippingMethod,
-      address: shippingAddress
-    });
-
-    const shipping = shippingCalc.valid ? shippingCalc.charge : (subtotal >= 2000 ? 0 : 150);
-    const finalTotal = Math.max(0, subtotal - discountAmount) + shipping;
-
-    // 6. Atomic Stock Decrements
-    for (const item of validatedItems) {
-      const updatedProduct = await Product.findOneAndUpdate(
-        { _id: item.product, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } },
-        { returnDocument: 'after' }
-      );
-
-      if (!updatedProduct) {
-        return res.status(400).json({
-          success: false,
-          message: `Stock collision: Insufficient stock remaining for ${item.name}`
-        });
-      }
-
-      try {
-        const InventoryTransaction = require('../models/InventoryTransaction');
-        await InventoryTransaction.create({
-          product: updatedProduct._id,
-          sku: updatedProduct.sku,
-          type: 'ORDER',
-          quantity: -item.quantity,
-          previousStock: updatedProduct.stock + item.quantity,
-          newStock: updatedProduct.stock,
-          reason: 'Customer Order (Razorpay Verified)',
-          referenceType: 'ORDER',
-          changedBy: req.user._id || req.user.id
-        });
-      } catch (invErr) {
-        console.warn('Inventory log notice:', invErr.message);
-      }
+    const metadata = paymentIntent.metadata || {};
+    const validatedItems = Array.isArray(metadata.items) ? metadata.items : [];
+    if (validatedItems.length === 0 || !Number.isSafeInteger(metadata.totalInPaise)) {
+      return res.status(400).json({
+        success: false,
+        message: 'The saved checkout details are incomplete'
+      });
     }
 
-    // 7. Atomic Coupon Usage Update
+    const expectedTotal = Number(metadata.subtotal) - Number(metadata.discount) + Number(metadata.shipping);
+    if (!Number.isFinite(expectedTotal) ||
+      Math.round(expectedTotal * 100) !== metadata.totalInPaise ||
+      Math.round(Number(paymentIntent.amount) * 100) !== metadata.totalInPaise ||
+      Number(paymentDetails.amount) !== metadata.totalInPaise) {
+      return res.status(400).json({
+        success: false,
+        message: 'The payment amount does not match the saved checkout total'
+      });
+    }
+
+    const itemsAreValid = validatedItems.every((item) =>
+      mongoose.Types.ObjectId.isValid(item.product) &&
+      parseOrderQuantity(item.quantity) !== null &&
+      Number.isFinite(Number(item.price)) &&
+      Number(item.price) >= 0
+    );
+    if (!itemsAreValid) {
+      return res.status(400).json({
+        success: false,
+        message: 'The saved checkout items are invalid'
+      });
+    }
+
+    const subtotal = Number(metadata.subtotal);
+    const discountAmount = Number(metadata.discount);
+    const shipping = Number(metadata.shipping);
+    const finalTotal = expectedTotal;
+    const validCouponCode = metadata.promoCode;
+    const couponSnapshot = metadata.coupon;
+
+    let couponReserved = false;
     if (validCouponCode) {
-      await Coupon.findOneAndUpdate(
-        {
-          code: validCouponCode,
-          isActive: true
-        },
-        { $inc: { usageCount: 1 } }
-      );
+      const couponReservation = await reserveCouponUsage({
+        code: validCouponCode,
+        discountType: couponSnapshot?.discountType,
+        discountValue: couponSnapshot?.discountValue,
+        maxDiscount: metadata.couponMaxDiscount
+      });
+
+      if (!couponReservation) {
+        return res.status(409).json({
+          success: false,
+          message: 'Payment was captured, but the coupon is no longer available. Contact support for a refund.'
+        });
+      }
+      couponReserved = true;
     }
 
-    // 8. Create Paid Order
-    const userId = req.user._id || req.user.id;
-    const order = await Order.create({
-      user: userId,
-      items: validatedItems,
-      subtotal,
-      discount: discountAmount,
-      shipping,
-      shippingMethod: shippingCalc.method || 'standard',
-      shippingMethodName: shippingCalc.methodName || 'Standard Delivery',
-      shippingZone: shippingCalc.zone || 'NATIONAL',
-      estimatedDeliveryRange: shippingCalc.deliveryRange || '3-5 business days',
-      estimatedDeliveryDate: shippingCalc.estimatedDeliveryDate,
-      shippingAddress,
-      promoCode: validCouponCode,
-      coupon: couponSnapshot,
-      notes,
-      status: 'confirmed',
-      statusHistory: [{
-        status: 'confirmed',
-        note: 'Order confirmed after successful payment verification',
+    let reservations;
+    try {
+      reservations = await reserveOrderStock({
+        items: validatedItems,
         changedBy: userId,
-        changedAt: new Date()
-      }],
-      payment: {
-        provider: 'RAZORPAY',
-        razorpayOrderId: razorpay_order_id,
-        razorpayPaymentId: razorpay_payment_id,
-        status: 'PAID',
-        amount: finalTotal,
-        currency: 'INR',
-        paidAt: new Date()
+        reason: 'Customer Order (Razorpay Verified)',
+        referenceId: razorpay_order_id
+      });
+    } catch (stockError) {
+      if (couponReserved) {
+        try {
+          await releaseCouponUsage(validCouponCode);
+        } catch (releaseError) {
+          console.error('Coupon reservation rollback failed:', releaseError);
+        }
       }
-    });
+      console.error('Captured payment could not reserve stock:', stockError);
+      return res.status(stockError.statusCode || 409).json({
+        success: false,
+        message: stockError.statusCode === 500
+          ? 'Payment was captured, but inventory could not be safely updated. Contact support.'
+          : 'Payment was captured, but the saved items can no longer be fulfilled. Contact support for a refund.'
+      });
+    }
+
+    let order;
+    try {
+      order = await Order.create({
+        user: userId,
+        items: validatedItems,
+        subtotal,
+        discount: discountAmount,
+        shipping,
+        shippingMethod: metadata.shippingMethod || 'standard',
+        shippingMethodName: metadata.shippingMethodName || 'Standard Delivery',
+        shippingZone: metadata.shippingZone || 'NATIONAL',
+        estimatedDeliveryRange: metadata.estimatedDeliveryRange || '3-5 business days',
+        estimatedDeliveryDate: metadata.estimatedDeliveryDate,
+        shippingAddress: metadata.shippingAddress,
+        promoCode: validCouponCode,
+        coupon: couponSnapshot,
+        notes: metadata.notes,
+        status: 'confirmed',
+        statusHistory: [{
+          status: 'confirmed',
+          note: 'Order confirmed after successful payment verification',
+          changedBy: userId,
+          changedAt: new Date()
+        }],
+        payment: {
+          provider: 'RAZORPAY',
+          razorpayOrderId: razorpay_order_id,
+          razorpayPaymentId: razorpay_payment_id,
+          status: 'PAID',
+          amount: finalTotal,
+          currency: 'INR',
+          paidAt: new Date()
+        }
+      });
+    } catch (orderError) {
+      try {
+        await restoreOrderStock({
+          reservations,
+          changedBy: userId,
+          reason: 'Paid order creation rollback',
+          referenceId: `${razorpay_order_id}:rollback`
+        });
+      } catch (rollbackError) {
+        console.error('Paid order inventory rollback failed:', rollbackError);
+      }
+      if (couponReserved) {
+        try {
+          await releaseCouponUsage(validCouponCode);
+        } catch (releaseError) {
+          console.error('Coupon reservation rollback failed:', releaseError);
+        }
+      }
+      return res.status(500).json({
+        success: false,
+        message: 'Payment was captured, but the order could not be saved. Contact support for a refund.'
+      });
+    }
 
     // 9. Record Success in PaymentTransaction
     try {
       await PaymentTransaction.findOneAndUpdate(
-        { razorpayOrderId: razorpay_order_id },
+        { razorpayOrderId: razorpay_order_id, user: userId },
         {
           order: order._id,
           user: userId,
@@ -555,13 +603,18 @@ const handleRazorpayWebhook = async (req, res) => {
     }
 
     // Verify webhook HMAC SHA256 signature
-    const bodyStr = JSON.stringify(req.body);
+    if (!Buffer.isBuffer(req.rawBody)) {
+      return res.status(400).json({ status: 'error', message: 'Raw webhook body is required' });
+    }
+
     const expectedSignature = crypto
       .createHmac('sha256', activeWebhookSecret)
-      .update(bodyStr)
+      .update(req.rawBody)
       .digest('hex');
 
-    if (receivedSignature !== expectedSignature) {
+    const received = Buffer.from(receivedSignature, 'hex');
+    const expected = Buffer.from(expectedSignature, 'hex');
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
       console.warn('⚠️ Webhook signature mismatch rejected');
       return res.status(400).json({ status: 'error', message: 'Invalid webhook signature' });
     }
@@ -571,6 +624,12 @@ const handleRazorpayWebhook = async (req, res) => {
       const existingTxn = await PaymentTransaction.findOne({ webhookEventId: eventId });
       if (existingTxn) {
         return res.status(200).json({ status: 'ok', message: 'Duplicate webhook event already processed' });
+      }
+      const existingRefundEvent = await ReturnRequest.findOne({
+        'refund.webhookEventId': eventId
+      }).select('_id');
+      if (existingRefundEvent) {
+        return res.status(200).json({ status: 'ok', message: 'Duplicate refund event already processed' });
       }
     }
 
@@ -609,6 +668,64 @@ const handleRazorpayWebhook = async (req, res) => {
         },
         { upsert: true }
       );
+    } else if (['refund.processed', 'refund.failed'].includes(event) && payload.refund?.entity) {
+      const refundEntity = payload.refund.entity;
+      const returnRequestId = refundEntity.notes?.returnRequestId;
+      if (mongoose.Types.ObjectId.isValid(returnRequestId) && refundEntity.id) {
+        const refundSucceeded = event === 'refund.processed';
+        const refundEventFilter = {
+          _id: returnRequestId,
+          'refund.status': { $in: ['INITIATED', 'PENDING'] },
+          $or: [
+            { 'refund.razorpayRefundId': { $exists: false } },
+            { 'refund.razorpayRefundId': refundEntity.id }
+          ]
+        };
+        if (eventId) {
+          refundEventFilter['refund.webhookEventId'] = { $ne: eventId };
+        }
+
+        const updatedReturn = await ReturnRequest.findOneAndUpdate(
+          refundEventFilter,
+          {
+            $set: {
+              'refund.status': refundSucceeded ? 'COMPLETED' : 'FAILED',
+              'refund.razorpayRefundId': refundEntity.id,
+              ...(refundSucceeded ? { 'refund.completedAt': new Date() } : {}),
+              ...(refundSucceeded ? { status: 'REFUNDED' } : {}),
+              ...(eventId ? { 'refund.webhookEventId': eventId } : {})
+            },
+            $push: {
+              statusHistory: {
+                status: refundSucceeded ? 'REFUNDED' : 'REFUND_PENDING',
+                note: refundSucceeded
+                  ? 'Razorpay confirmed the refund was processed'
+                  : 'Razorpay reported that the refund failed',
+                changedAt: new Date()
+              }
+            }
+          },
+          { new: true }
+        );
+        if (updatedReturn) {
+          try {
+            await notificationService.createCustomerNotification({
+              recipient: updatedReturn.user,
+              type: refundSucceeded ? 'REFUND_COMPLETED' : 'REFUND_FAILED',
+              title: refundSucceeded ? 'Refund Completed' : 'Refund Failed',
+              message: refundSucceeded
+                ? `Your refund of ₹${updatedReturn.refund.amount} was completed successfully.`
+                : 'Razorpay reported that your refund failed. Please contact support.',
+              relatedResourceType: 'RETURN',
+              relatedResourceId: String(updatedReturn._id),
+              metadata: { razorpayRefundId: refundEntity.id, amount: updatedReturn.refund.amount },
+              referenceId: `REFUND_WEBHOOK_${eventId || refundEntity.id}`
+            });
+          } catch (notificationError) {
+            console.warn('Refund webhook notification notice:', notificationError.message);
+          }
+        }
+      }
     }
 
     res.status(200).json({ status: 'ok', event });

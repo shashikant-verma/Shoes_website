@@ -45,8 +45,8 @@ function OrdersManager() {
 
   const ORDERS_PER_PAGE = 10;
 
-  const loadOrders = useCallback(async () => {
-    setLoading(true);
+  const loadOrders = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const filters = { page: currentPage, limit: ORDERS_PER_PAGE };
       if (statusFilter) filters.status = statusFilter;
@@ -65,12 +65,26 @@ function OrdersManager() {
       setError('Failed to load orders');
       setOrders([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [currentPage, statusFilter]);
 
   useEffect(() => {
     loadOrders();
+  }, [loadOrders]);
+
+  useEffect(() => {
+    const refreshVisibleOrders = () => {
+      if (document.visibilityState === 'visible') loadOrders(true);
+    };
+    const interval = setInterval(refreshVisibleOrders, 30000);
+    window.addEventListener('focus', refreshVisibleOrders);
+    document.addEventListener('visibilitychange', refreshVisibleOrders);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', refreshVisibleOrders);
+      document.removeEventListener('visibilitychange', refreshVisibleOrders);
+    };
   }, [loadOrders]);
 
   useEffect(() => {

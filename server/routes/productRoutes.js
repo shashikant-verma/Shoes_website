@@ -13,9 +13,16 @@ const bulkProductUpload = require('../middleware/bulkProductUploadMiddleware');
 
 const router = express.Router();
 
-// Public routes
-router.get('/', getProducts);
-router.get('/:id', getProduct);
+const optionalAuthenticate = (req, res, next) => {
+  if (!req.header('Authorization')) {
+    return next();
+  }
+  return authenticate(req, res, next);
+};
+
+// Public product reads allow optional Admin authentication for inactive products.
+router.get('/', optionalAuthenticate, getProducts);
+router.get('/:id', optionalAuthenticate, getProduct);
 
 // Protected routes (Admin only)
 router.post('/bulk/validate', authenticate, authorize('ADMIN'), bulkProductUpload, previewBulkProducts);

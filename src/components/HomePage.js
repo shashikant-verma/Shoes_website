@@ -15,6 +15,7 @@ function HomePage({
 }) {
   // State for dynamic products fetched from MongoDB
   const [allProducts, setAllProducts] = useState([]);
+  const [flagshipProduct, setFlagshipProduct] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Tab state for Current Releases
@@ -65,14 +66,17 @@ function HomePage({
 
     const loadCatalogData = async () => {
       try {
-        const res = await productService.getProducts({
-          status: 'active',
-          limit: 16
-        });
+        const [res, flagshipRes] = await Promise.all([
+          productService.getProducts({ status: 'active', limit: 16 }),
+          productService.getProducts({ status: 'active', search: 'Alpha', limit: 100 })
+        ]);
 
         if (isMounted) {
           const list = (res?.data?.data || []).map(p => ({ ...p, id: p._id || p.id }));
           setAllProducts(list);
+          const listedFlagship = (flagshipRes?.data?.data || [])
+            .find(p => (p.name || '').toLowerCase().includes('alpha'));
+          setFlagshipProduct(listedFlagship || null);
           setLoading(false);
         }
       } catch (err) {
@@ -84,7 +88,11 @@ function HomePage({
     };
 
     loadCatalogData();
-    return () => { isMounted = false; };
+    window.addEventListener('focus', loadCatalogData);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('focus', loadCatalogData);
+    };
   }, []);
 
   // Handle ESC key for video modal
@@ -227,20 +235,17 @@ function HomePage({
   ];
 
   const currentHotspot = flagshipHotspots.find(h => h.id === activeHotspot) || flagshipHotspots[0];
+  const flagshipSizes = Array.isArray(flagshipProduct?.sizes) ? flagshipProduct.sizes : [];
 
   const handleFlagshipAddToCart = () => {
-    const flagshipItem = allProducts.find(p => (p.name || '').toLowerCase().includes('alpha')) || allProducts[0] || {
-      id: 'alpha-1-carbon',
-      name: `SoleVibe Alpha-1 Carbon (${currentColorway.label})`,
-      price: 14999,
-      image: currentColorway.img
-    };
+    if (!flagshipProduct || Number(flagshipProduct.stock) <= 0) {
+      if (onPageChange) onPageChange('products');
+      return;
+    }
 
-    if (onAddToCart) {
+    if (onAddToCart && flagshipProduct) {
       onAddToCart({
-        ...flagshipItem,
-        name: `SoleVibe Alpha-1 Carbon (${currentColorway.label})`,
-        image: currentColorway.img,
+        ...flagshipProduct,
         size: selectedFlagshipSize,
         quantity: 1
       });
@@ -709,7 +714,7 @@ function HomePage({
                 </div>
 
                 <div className="flagship-size-grid">
-                  {['6', '7', '8', '9', '10', '11'].map((sz) => (
+                  {flagshipSizes.map((sz) => (
                     <button
                       key={sz}
                       type="button"
@@ -719,11 +724,16 @@ function HomePage({
                       {sz}
                     </button>
                   ))}
+                  {flagshipSizes.length === 0 && <span>No sizes listed for this product.</span>}
                 </div>
 
                 <div className="flagship-action-row">
                   <div className="flagship-price-wrap">
-                    <span className="flagship-price">₹14,999</span>
+                    <span className="flagship-price">
+                      {flagshipProduct
+                        ? `₹${Number(flagshipProduct.price || 0).toLocaleString('en-IN')}`
+                        : 'Not currently listed'}
+                    </span>
                     <span className="flagship-tax">Incl. all taxes & express shipping</span>
                   </div>
 
@@ -732,7 +742,13 @@ function HomePage({
                     className={`btn-primary flagship-add-btn ${flagshipAdded ? 'added' : ''}`}
                     onClick={handleFlagshipAddToCart}
                   >
-                    <span>{flagshipAdded ? 'ADDED TO BAG ✓' : 'ORDER ALPHA-1 →'}</span>
+                    <span>
+                      {flagshipAdded
+                        ? 'ADDED TO BAG ✓'
+                        : flagshipProduct && Number(flagshipProduct.stock) > 0
+                          ? 'ADD TO BAG →'
+                          : 'EXPLORE PRODUCTS →'}
+                    </span>
                   </button>
                 </div>
               </div>

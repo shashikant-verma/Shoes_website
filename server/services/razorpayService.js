@@ -55,7 +55,9 @@ const razorpayService = {
       .update(body.toString())
       .digest('hex');
 
-    return expectedSignature === razorpay_signature;
+    const received = Buffer.from(razorpay_signature, 'hex');
+    const expected = Buffer.from(expectedSignature, 'hex');
+    return received.length === expected.length && crypto.timingSafeEqual(received, expected);
   },
 
   // Fetch Razorpay Payment details by ID
@@ -81,16 +83,8 @@ const razorpayService = {
       const refund = await razorpay.payments.refund(paymentId, options);
       return refund;
     } catch (error) {
-      console.warn('Razorpay SDK refund notice:', error.message);
-      // Stub fallback for test/mock environment if placeholder API keys are active
-      return {
-        id: `rfnd_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-        payment_id: paymentId,
-        amount: Math.round(amount),
-        currency: 'INR',
-        status: 'processed',
-        created_at: Math.floor(Date.now() / 1000)
-      };
+      console.error('Razorpay refund request failed:', error);
+      throw new Error('Razorpay refund request failed');
     }
   }
 };

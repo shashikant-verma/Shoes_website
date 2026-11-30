@@ -45,6 +45,18 @@ function CustomersManager() {
     loadCustomers();
   }, [loadCustomers]);
 
+  useEffect(() => {
+    const refreshVisibleCustomers = () => {
+      if (document.visibilityState === 'visible') loadCustomers();
+    };
+    window.addEventListener('focus', refreshVisibleCustomers);
+    document.addEventListener('visibilitychange', refreshVisibleCustomers);
+    return () => {
+      window.removeEventListener('focus', refreshVisibleCustomers);
+      document.removeEventListener('visibilitychange', refreshVisibleCustomers);
+    };
+  }, [loadCustomers]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setCurrentPage(1);

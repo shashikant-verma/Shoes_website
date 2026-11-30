@@ -38,7 +38,15 @@ const productSchema = new mongoose.Schema({
   features: { type: [String], default: [] },
   badge: String,
   badgeColor: String,
-  stock: { type: Number, default: 0, min: 0 },
+  stock: {
+    type: Number,
+    default: 0,
+    min: 0,
+    validate: {
+      validator: Number.isInteger,
+      message: 'Stock must be a whole number'
+    }
+  },
   featured: { type: Boolean, default: false },
   isNew: { type: Boolean, default: false },
   onSale: { type: Boolean, default: false },

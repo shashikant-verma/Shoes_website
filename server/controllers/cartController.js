@@ -1,12 +1,13 @@
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
+const { parseOrderQuantity } = require('../services/orderInventory');
 
 // @desc    Get user cart
 // @route   GET /api/cart
 // @access  Private
 const getCart = async (req, res, next) => {
   try {
-    let cart = await Cart.findOne({ user: req.user._id }).populate('items.product', 'name price image stock badge badgeColor originalPrice discount category');
+    let cart = await Cart.findOne({ user: req.user._id }).populate('items.product', 'name price image stock status badge badgeColor originalPrice discount category');
     
     if (!cart) {
       cart = await Cart.create({ user: req.user._id, items: [] });
@@ -36,15 +37,26 @@ const addToCart = async (req, res, next) => {
     const itemsToAdd = Array.isArray(items) ? items : [req.body];
 
     for (const newItem of itemsToAdd) {
+      if (!newItem || typeof newItem !== 'object') {
+        return res.status(400).json({ success: false, message: 'Each cart item must be an object' });
+      }
+
       const { product, quantity, size } = newItem;
+      const parsedQuantity = parseOrderQuantity(quantity);
+      if (!parsedQuantity) {
+        return res.status(400).json({ success: false, message: 'Cart item quantity must be a positive integer' });
+      }
 
       // Validate product
       const productExists = await Product.findById(product);
       if (!productExists) {
-        continue; // Skip invalid products
+        return res.status(404).json({ success: false, message: 'Product no longer exists' });
+      }
+      if (productExists.status !== 'active') {
+        return res.status(400).json({ success: false, message: `${productExists.name} is not available for purchase` });
       }
 
-      if (productExists.stock < quantity) {
+      if (productExists.stock < parsedQuantity) {
         return res.status(400).json({
           success: false,
           message: `Not enough stock for ${productExists.name}. Available: ${productExists.stock}`
@@ -58,20 +70,23 @@ const addToCart = async (req, res, next) => {
 
       if (itemIndex > -1) {
         // Item exists, update quantity
-        let newQty = cart.items[itemIndex].quantity + quantity;
+        const newQty = cart.items[itemIndex].quantity + parsedQuantity;
         if (newQty > productExists.stock) {
-          newQty = productExists.stock; // Cap at max stock
+          return res.status(400).json({
+            success: false,
+            message: `Not enough stock for ${productExists.name}. Available: ${productExists.stock}`
+          });
         }
         cart.items[itemIndex].quantity = newQty;
       } else {
         // Add new item
-        cart.items.push({ product, quantity, size });
+        cart.items.push({ product, quantity: parsedQuantity, size });
       }
     }
 
     await cart.save();
     
-    cart = await Cart.findById(cart._id).populate('items.product', 'name price image stock badge badgeColor originalPrice discount category');
+    cart = await Cart.findById(cart._id).populate('items.product', 'name price image stock status badge badgeColor originalPrice discount category');
 
     res.json({
       success: true,
@@ -114,6 +129,9 @@ const updateCartItem = async (req, res, next) => {
     if (!productExists) {
       return res.status(404).json({ success: false, message: 'Product no longer exists' });
     }
+    if (productExists.status !== 'active') {
+      return res.status(400).json({ success: false, message: 'This product is no longer available for purchase' });
+    }
     if (parsedQty > productExists.stock) {
       return res.status(400).json({
         success: false,
@@ -124,7 +142,7 @@ const updateCartItem = async (req, res, next) => {
     item.quantity = parsedQty;
     await cart.save();
     
-    await cart.populate('items.product', 'name price image stock badge badgeColor originalPrice discount category');
+    await cart.populate('items.product', 'name price image stock status badge badgeColor originalPrice discount category');
 
     res.json({
       success: true,
@@ -150,7 +168,7 @@ const removeCartItem = async (req, res, next) => {
     cart.items.pull(itemId);
     await cart.save();
     
-    await cart.populate('items.product', 'name price image stock badge badgeColor originalPrice discount category');
+    await cart.populate('items.product', 'name price image stock status badge badgeColor originalPrice discount category');
 
     res.json({
       success: true,
